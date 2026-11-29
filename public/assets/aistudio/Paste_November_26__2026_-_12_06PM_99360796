@@ -1,0 +1,1112 @@
+# COZYLAND STUDIO — ULTIMATE MASTER PROMPT
+## Complete Application Repair, Music Podcast Enhancement, Audio Voice Lab, Intelligent 3D Explainer, Firebase Integration, Security, Quality Assurance & Production Readiness
+
+You are working on my existing application, **Cozyland Studio**, an AI-powered music podcast creation platform originally built using Google AI Studio.
+
+Your mission is to transform the existing application into a reliable, secure, polished, fully functional, multi-user music podcast platform that is genuinely ready for public use.
+
+**THIS IS AN EXISTING PROJECT. DO NOT CREATE A NEW APPLICATION OR REBUILD IT FROM SCRATCH.**
+
+My application already contains existing components, features, architecture, branding and development work. Preserve them wherever possible.
+
+The most important requirement is:
+
+# FUNCTIONALITY FIRST. VERIFIED QUALITY ALWAYS.
+
+A beautiful interface is not sufficient. Every visible feature must perform its advertised function. Every integration must be implemented properly. Every critical user journey must be tested.
+
+Do not claim that something works unless it has actually been verified.
+
+Do not sacrifice existing functionality while adding new features.
+
+---
+
+# PHASE 1 — COMPLETE CODEBASE AUDIT
+
+Before modifying the application:
+
+1. Inspect the entire existing repository.
+2. Understand the frontend and backend architecture.
+3. Inspect React, TypeScript, Vite, Express and Gemini integrations.
+4. Inspect all API routes, components, hooks, services, storage modules and configuration files.
+5. Identify unfinished features and broken functionality.
+6. Identify duplicate, unused or conflicting implementations.
+7. Inspect existing audio-generation and playback pipelines.
+8. Inspect Voice Studio and existing audio-upload functionality.
+9. Inspect the existing 3D visualization implementation.
+10. Inspect authentication, database and storage architecture.
+11. Identify security vulnerabilities and deployment limitations.
+12. Inspect dependencies and avoid unnecessary packages.
+13. Identify existing user data that must be preserved.
+
+Prepare an implementation plan based on the actual codebase.
+
+Then execute the plan systematically.
+
+Do not stop after providing an audit or recommendations.
+
+Do not replace working components without a demonstrated technical reason.
+
+---
+
+# PHASE 2 — COMPLETE MUSIC PODCAST GENERATION ENGINE
+
+Cozyland Studio is specifically a **music podcast platform**.
+
+Its primary purpose is to help users generate engaging, conversational AI podcasts about music and related subjects.
+
+Do not transform it into a generic educational platform or unrelated all-purpose AI application.
+
+### A. Input methods
+
+Support:
+
+- Single-line topic input.
+- Paragraph input.
+- Supported URL input.
+- Other existing supported content inputs.
+- Appropriate input validation.
+- Clear error messages.
+- Protection against malicious URL fetching and SSRF.
+
+Preserve existing working input functionality.
+
+### B. AI podcast generation
+
+Implement a reliable end-to-end podcast generation pipeline.
+
+The application must:
+
+- Generate meaningful, structured music podcasts.
+- Create natural conversations between Riya and Arjun.
+- Maintain distinct host personalities.
+- Maintain topic continuity.
+- Include relevant musical context.
+- Explain musical concepts accurately.
+- Use appropriate examples.
+- Avoid repetitive dialogue.
+- Avoid unnecessary introductions.
+- Avoid hosts repeatedly announcing their own names.
+- Avoid unnatural host-to-host name repetition.
+- Include natural transitions.
+- Produce meaningful conclusions.
+- Maintain the selected language consistently.
+
+The hosts should sound like two genuinely interested people having an engaging conversation about music.
+
+Avoid robotic dialogue and disconnected paragraphs.
+
+### C. Music subject coverage
+
+Support relevant music-related topics, including:
+
+- Music genres and their evolution.
+- Music history.
+- Musical instruments.
+- Artists and composers.
+- Albums and musical works.
+- Music production and recording.
+- Music technology.
+- Music theory.
+- Rhythm, tempo, pitch and harmony.
+- Sound waves and acoustics.
+- Indian classical music.
+- Western classical music.
+- Regional music traditions.
+- Contemporary music.
+- Music culture and industry.
+- Instrument comparisons.
+- Musical influences and connections.
+
+Maintain factual accuracy.
+
+Do not invent artist biographies, song details, historical facts or musical information.
+
+Where external information is used, handle source retrieval and attribution appropriately.
+
+### D. Podcast structure
+
+Support:
+
+- Introduction.
+- Main discussion.
+- Topic-specific sections.
+- Natural transitions.
+- Chapter divisions.
+- Conclusion.
+
+Chapters must correspond to the actual generated content.
+
+### E. Podcast duration
+
+Support:
+
+- Short.
+- Medium.
+- Long.
+
+The selected duration must genuinely influence the generated script and audio.
+
+Use realistic speech-rate estimates and dialogue-length targets.
+
+Do not display a long-duration selection while generating an extremely short episode.
+
+Account for provider-specific generation limits.
+
+If a provider cannot generate the entire episode in one request, implement reliable chunking and assembly where technically supported.
+
+Preserve dialogue continuity across chunks.
+
+---
+
+# PHASE 3 — COMPLETE LANGUAGE SUPPORT
+
+Implement all 15 languages as independently selectable options.
+
+1. English
+2. Hinglish
+3. Hindi
+4. Tamil
+5. Telugu
+6. Bengali
+7. Marathi
+8. Kannada
+9. Malayalam
+10. Gujarati
+11. Punjabi
+12. Odia
+13. Urdu
+14. Assamese
+15. Tanglish
+
+Every language must connect to the actual generation pipeline, including scripts, host conversations, transcripts and audio generation wherever the selected provider supports it.
+
+Do not advertise unsupported capabilities.
+
+### Special Tanglish requirements
+
+Tanglish must be a separate selectable language.
+
+It must not simply reuse Tamil output or hide inside the Hinglish option.
+
+Requirements:
+
+- Natural Tamil-English mixed conversation.
+- Romanized Tamil.
+- Everyday spoken Tamil expressions.
+- Colloquial conversational phrasing.
+- Natural English vocabulary where appropriate.
+- No awkward word-for-word translations.
+- Consistent Tanglish across the episode.
+- Natural Riya and Arjun dialogue.
+- Transcript preservation in Romanized Tanglish.
+- Appropriate speech-provider configuration for pronunciation.
+
+Do not confuse Tanglish with Tamil written in Tamil script.
+
+Test Tanglish script generation and actual audio output.
+
+If a speech provider cannot reliably pronounce Tanglish, disclose that limitation and implement the best genuinely supported alternative rather than claiming perfect support.
+
+---
+
+# PHASE 4 — REAL AUDIO GENERATION AND PROFESSIONAL PLAYER
+
+This is a critical part of Cozyland.
+
+Investigate the existing audio-generation failures and repair their underlying causes.
+
+Implement:
+
+1. Real AI audio generation.
+2. Proper audio-provider integration.
+3. Correct MIME types and file formats.
+4. Reliable audio storage.
+5. Audio retrieval.
+6. Play and pause.
+7. Resume playback.
+8. Seek forward and backward.
+9. Replay.
+10. Accurate progress display.
+11. Actual waveform visualization.
+12. Audio duration display.
+13. Transcript synchronization.
+14. Chapter navigation.
+15. Audio download.
+16. Playback speed controls where supported.
+17. Buffering and loading states.
+18. Interrupted-generation recovery.
+19. Meaningful error handling.
+20. Proper handling of large audio files.
+
+### Strict audio requirements
+
+- Never simulate successful audio generation.
+- Never create a fake waveform and present it as actual audio analysis.
+- Never mark audio as ready before a playable audio file exists.
+- Verify audio file existence and format.
+- Verify that the browser can actually play generated audio.
+- Ensure stored audio can be retrieved after refreshing the application.
+- Ensure the player does not break when an audio request fails.
+- Ensure playback controls reflect the actual media state.
+
+If generation requires multiple chunks, assemble them correctly and verify the resulting file.
+
+---
+
+# PHASE 5 — VOICE STUDIO
+
+Make the existing Voice Studio genuinely functional.
+
+Implement:
+
+- Available voice presets.
+- Real voice previews.
+- Voice selection.
+- Voice customization where supported.
+- Voice profile creation.
+- Voice profile editing.
+- Voice profile deletion.
+- Persistent voice profile storage.
+- Appropriate validation.
+- User-specific voice profile ownership.
+- Per-host voice configuration.
+- Appropriate pronunciation and speech settings.
+- Supported speaking styles and delivery controls.
+
+Where supported, provide controls for:
+
+- Speaking speed.
+- Tone.
+- Expressiveness.
+- Pauses.
+- Pronunciation.
+- Host voice consistency.
+
+Do not advertise unsupported voice cloning or external voice-provider integrations.
+
+Any voice replication or cloning must require appropriate authorization and consent from the voice owner.
+
+---
+
+# PHASE 6 — AUDIO VOICE LAB
+## Import Audio → Understand → Transform → Generate Voice
+
+Improve and complete the existing feature that allows users to insert an audio file and generate a voice from it.
+
+This must become a useful part of Cozyland's existing Voice Studio.
+
+Do not create an unrelated standalone application.
+
+### A. Audio upload
+
+Support appropriate formats based on actual provider and browser capabilities, such as:
+
+- MP3.
+- WAV.
+- M4A.
+- Other genuinely supported audio formats.
+
+Implement:
+
+- File selection.
+- Drag-and-drop upload.
+- File validation.
+- File-size validation.
+- Upload progress.
+- Audio preview.
+- Playback controls.
+- Clear upload errors.
+- Secure file handling.
+
+### B. Audio understanding
+
+Analyze the uploaded audio where supported.
+
+Identify whether the file primarily contains:
+
+- Spoken speech.
+- Music.
+- Instrumental audio.
+- Speech mixed with music.
+- Other audio.
+
+Where technically supported:
+
+- Detect spoken language.
+- Transcribe speech.
+- Identify speaker segments.
+- Detect pauses.
+- Separate speech and music where a suitable provider supports it.
+- Analyze relevant audio characteristics.
+
+Do not pretend that instrumental music contains transcribable speech.
+
+Do not invent transcriptions or speaker identities.
+
+### C. Three primary workflows
+
+**Workflow 1 — Audio to Transcript to New Voice**
+
+1. Upload audio.
+2. Transcribe the spoken content.
+3. Allow the user to review and edit the transcript.
+4. Select an available AI voice.
+5. Generate new speech.
+6. Preview the generated audio.
+7. Download the result.
+
+**Workflow 2 — Audio Translation to Voice**
+
+1. Upload supported speech audio.
+2. Transcribe the content.
+3. Translate into a selected supported language.
+4. Allow transcript editing.
+5. Generate speech using an appropriate voice.
+6. Preview and download the result.
+
+**Workflow 3 — Authorized Voice Replication**
+
+Where an external provider supports this functionality:
+
+1. Obtain appropriate consent and authorization.
+2. Validate the submitted voice sample.
+3. Use only supported and authorized voice-replication capabilities.
+4. Generate speech within the provider's permitted limits.
+5. Allow preview and download.
+
+Never enable non-consensual voice cloning or impersonation.
+
+### D. Music-specific audio understanding
+
+For instrumental or musical uploads:
+
+- Do not attempt to treat instrumental sound as spoken dialogue.
+- Where supported, identify relevant musical characteristics.
+- Generate a description of the uploaded music.
+- Allow users to generate podcast-style commentary about the music.
+- Allow AI hosts to discuss detected instruments, rhythm, mood, arrangement and other supported characteristics.
+- Allow optional narration or commentary over the uploaded audio.
+- Provide user control over original audio and generated narration.
+
+Do not claim exact BPM, key, instrument identification or musical analysis unless those results are actually supported by the underlying analysis.
+
+### E. Audio editing and output
+
+Implement where supported:
+
+- Transcript editing.
+- Voice selection.
+- Segment regeneration.
+- Original-versus-generated audio comparison.
+- Preview.
+- Download.
+- Export.
+- Appropriate processing states.
+- Error recovery.
+
+Clearly distinguish voice generation, speech conversion and music generation.
+
+Preserve the original uploaded file unless the user explicitly deletes it.
+
+---
+
+# PHASE 7 — INTELLIGENT 3D MUSIC EXPLAINER
+
+Improve the existing 3D visualization feature.
+
+The 3D model must be an intelligent, topic-aware visual companion to the music podcast.
+
+It must not be a generic decorative 3D object.
+
+### A. Music-specific 3D scenes
+
+Where relevant, support visual explanations of:
+
+- Piano.
+- Guitar.
+- Drums.
+- Violin.
+- Flute.
+- Other musical instruments.
+- Instrument components.
+- Sound waves.
+- Frequency.
+- Amplitude.
+- Pitch.
+- Vibration.
+- Rhythm.
+- Tempo.
+- Harmonics.
+- Musical notes.
+- Sound propagation.
+
+### B. Intelligent topic awareness
+
+The visualizer must understand the current podcast topic and display an appropriate scene.
+
+Examples:
+
+- A podcast about piano mechanics should display a relevant piano model and its mechanism.
+- A podcast about guitar construction should display a guitar and relevant components.
+- A podcast about sound waves should display an appropriate sound-wave visualization.
+- A podcast about rhythm should use an appropriate rhythm or percussion visualization.
+
+Do not show unrelated models simply because they are available.
+
+### C. Interactivity
+
+Where appropriate, support:
+
+- Rotate.
+- Zoom.
+- Explore.
+- Highlight components.
+- Labels.
+- Explanatory annotations.
+- Component selection.
+- Exploded views.
+- Topic-specific animations.
+
+### D. Podcast synchronization
+
+Synchronize visual scenes with the relevant podcast chapters or narration segments.
+
+When the discussion changes, the visual explanation should change appropriately.
+
+Use structured scene instructions generated from the actual podcast content.
+
+### E. Technical implementation
+
+Inspect the existing Three.js implementation before modifying it.
+
+Reuse existing working components.
+
+Use real assets or procedurally generated geometry where appropriate.
+
+Provide a 2D/SVG fallback when 3D rendering is unavailable.
+
+Maintain performance on desktop and mobile.
+
+Do not generate inaccurate scientific or musical visualizations.
+
+---
+
+# PHASE 8 — FIREBASE INTEGRATION
+
+Use the existing Firebase project.
+
+**Firebase project ID: cozyland-studio**
+
+The Firebase Web App has already been registered.
+
+Inspect the existing project and select an architecture compatible with the Express backend and Google AI Studio deployment environment.
+
+Use official Firebase SDKs.
+
+### A. Firebase Authentication
+
+Implement:
+
+- Google sign-in.
+- Sign-out.
+- Authentication state management.
+- Persistent login sessions.
+- Session expiration handling.
+- Protected user-specific experiences.
+- Authentication error messages.
+- Clean authentication interfaces.
+
+Each user must have an individual account.
+
+### B. Cloud Firestore
+
+Implement persistent storage for:
+
+- User profiles.
+- Podcast episode metadata.
+- Podcast titles.
+- Transcripts.
+- Chapters.
+- Podcast history.
+- User preferences.
+- Voice profile metadata.
+- Audio processing metadata.
+- Other necessary user-specific application data.
+
+Use a scalable multi-user data structure.
+
+### C. Firebase Storage
+
+Use Firebase Storage or a technically compatible durable cloud storage service for:
+
+- Podcast audio.
+- Uploaded audio.
+- Generated audio.
+- Cover art.
+- Other necessary media.
+
+Implement:
+
+- Secure upload.
+- Secure retrieval.
+- Ownership validation.
+- Deletion.
+- MIME-type validation.
+- File-size validation.
+- Appropriate storage access rules.
+
+### D. Backend authentication
+
+Integrate Firebase Admin SDK into the Express backend.
+
+Every protected API request must carry a valid authentication token.
+
+Verify tokens server-side.
+
+Never trust user IDs supplied by the frontend.
+
+Associate all protected operations with the verified authenticated identity.
+
+### E. User isolation
+
+Every user must have a private workspace.
+
+Enforce ownership checks for:
+
+- Episodes.
+- Audio files.
+- Transcripts.
+- Conversations.
+- Voice profiles.
+- Uploaded media.
+- Library operations.
+- Preferences.
+
+One user must never retrieve, edit or delete another user's private data.
+
+### F. Security rules
+
+Implement restrictive Firestore and Storage rules.
+
+Use default-deny permissions.
+
+Enforce authenticated ownership.
+
+Test unauthorized access attempts.
+
+Never expose:
+
+- Gemini API keys.
+- Firebase Admin credentials.
+- Service-account private keys.
+- Server secrets.
+- Sensitive backend environment variables.
+
+Never commit secrets to GitHub.
+
+Use the supported secret-management system for the actual deployment environment.
+
+### G. Existing data migration
+
+Inspect the existing `.cozyland-data` architecture.
+
+Create a safe migration strategy for existing episodes, audio and voice profiles.
+
+Do not silently delete or overwrite existing data.
+
+Preserve backups.
+
+Make migration repeatable and safe against duplicate imports.
+
+If automatic migration cannot be completed, provide exact manual instructions.
+
+---
+
+# PHASE 9 — PERSONAL PODCAST LIBRARY
+
+Make the library a functional personal workspace.
+
+Users must be able to:
+
+- View their podcasts.
+- Search saved episodes.
+- Open previous episodes.
+- Resume playback.
+- Read transcripts.
+- Navigate chapters.
+- Download available audio.
+- Delete unwanted episodes.
+- Access their library across sessions and devices.
+- Retain preferences.
+- Access uploaded audio and generated results where appropriate.
+
+Every operation must enforce authenticated user ownership.
+
+Provide useful empty states for new users.
+
+Ensure deleted episodes and their associated media are handled consistently.
+
+---
+
+# PHASE 10 — AI CONVERSATIONS AND PODCAST Q&A
+
+Repair existing AI conversation functionality.
+
+Implement:
+
+- Working question submission.
+- Context-aware podcast questions and answers.
+- Answers grounded in the selected podcast.
+- Relevant music-related explanations.
+- Conversation history where appropriate.
+- Proper streaming.
+- Request validation.
+- Error handling.
+- Graceful recovery from failed Gemini requests.
+
+Fix HTML responses being incorrectly parsed as JSON.
+
+Fix unexpected token errors.
+
+Ensure frontend handling of:
+
+- Successful API responses.
+- Failed API responses.
+- Invalid responses.
+- Empty responses.
+- Network interruptions.
+- Timeouts.
+- Authentication failures.
+
+Never expose internal prompts, secrets or another user's private information.
+
+---
+
+# PHASE 11 — GEMINI API RELIABILITY
+
+Inspect the existing Gemini integration.
+
+Ensure:
+
+- API calls happen through the backend.
+- API keys remain server-side.
+- Appropriate models are selected for supported tasks.
+- Model availability is checked where possible.
+- Rate limits are handled.
+- Temporary failures are handled.
+- Retry and exponential backoff logic is implemented where appropriate.
+- Model fallback is used only when genuinely supported.
+- Request queues cannot become permanently stuck.
+- Timeouts are appropriate.
+- Errors are communicated clearly.
+
+Do not assume that replacing the API key solves provider overload or quota problems.
+
+Do not retry permanent errors indefinitely.
+
+Use the existing architecture wherever possible.
+
+---
+
+# PHASE 12 — COMPLETE UI AND USER EXPERIENCE
+
+Preserve Cozyland's established branding, layout and visual identity.
+
+Do not redesign the entire application unnecessarily.
+
+Maintain a premium, comfortable, welcoming and gender-neutral experience.
+
+Improve:
+
+- Responsive layouts.
+- Desktop experience.
+- Mobile experience.
+- Navigation.
+- Loading states.
+- Empty states.
+- Error states.
+- Accessibility.
+- Keyboard navigation.
+- Typography.
+- Layout consistency.
+- Button feedback.
+- Interaction quality.
+- Audio-player usability.
+- Voice Studio usability.
+- Audio Voice Lab usability.
+- 3D visualizer usability.
+
+Every visible button and interactive control must perform its advertised action.
+
+Remove or clearly disable controls that cannot yet work.
+
+No placeholder buttons.
+
+No decorative controls pretending to be functional.
+
+No fake loading success.
+
+---
+
+# PHASE 13 — SECURITY AND PRIVACY
+
+Perform a comprehensive security review.
+
+Inspect:
+
+- Authentication.
+- Authorization.
+- User ownership.
+- API validation.
+- Rate limiting.
+- CORS.
+- CSRF considerations where applicable.
+- SSRF prevention.
+- Path traversal.
+- File upload validation.
+- Audio file access.
+- Secret management.
+- Error sanitization.
+- Database security.
+- Storage security.
+- Session handling.
+
+Protect user information.
+
+Ensure public endpoints expose only intended public information.
+
+Do not weaken existing security protections.
+
+Test security controls rather than simply checking that configuration files exist.
+
+---
+
+# PHASE 14 — PERFORMANCE AND RELIABILITY
+
+Improve:
+
+- Frontend loading.
+- Backend response times.
+- Audio loading.
+- API efficiency.
+- Memory usage.
+- Large file handling.
+- Unnecessary network requests.
+- Component rendering.
+- Error recovery.
+- Long-running generation operations.
+- 3D rendering performance.
+
+Ensure generation operations have appropriate:
+
+- Timeouts.
+- Progress reporting.
+- Cancellation where supported.
+- Recovery behaviour.
+- Error states.
+
+Avoid infinite loading states.
+
+Prevent duplicate submissions where appropriate.
+
+Ensure users can recover from interrupted operations without losing existing data.
+
+---
+
+# PHASE 15 — SEO AND PUBLIC DEPLOYMENT
+
+Preserve and improve existing SEO configuration.
+
+Check:
+
+- Page title.
+- Meta description.
+- Canonical URL.
+- Open Graph metadata.
+- Twitter metadata.
+- Sitemap.
+- Robots.txt.
+- Structured data.
+- Favicon.
+- Responsive design.
+- Accessibility.
+- Performance.
+
+Preserve the existing domain:
+
+https://cozyland.ai.studio/
+
+Do not migrate hosting platforms unnecessarily.
+
+Ensure compatibility with Google AI Studio's actual publishing environment.
+
+Verify that the deployed environment supports every required backend service.
+
+Do not expose secrets in frontend bundles.
+
+Do not publish automatically.
+
+---
+
+# PHASE 16 — STRICT QUALITY ASSURANCE AND ACCEPTANCE TESTING
+
+THIS PHASE IS MANDATORY.
+
+Do not declare a feature complete merely because its implementation code exists.
+
+Do not declare production readiness merely because the application builds successfully.
+
+Every feature must be tested according to its actual functionality.
+
+### A. Automated checks
+
+Run all available:
+
+- TypeScript checks.
+- Lint checks.
+- Production builds.
+- Unit tests.
+- Integration tests.
+- API tests.
+- Security tests.
+
+Fix failures where possible.
+
+Do not hide errors or disable tests just to achieve a passing result.
+
+### B. Core user journey tests
+
+Test these complete journeys:
+
+1. A new visitor opens Cozyland.
+2. The visitor signs in with Google.
+3. The user creates a podcast from a topic.
+4. The user creates a podcast from a paragraph.
+5. The user uses a supported URL.
+6. The user selects each available language.
+7. The user generates a Tanglish podcast.
+8. The user generates a short podcast.
+9. The user generates a medium podcast.
+10. The user generates a long podcast.
+11. The user receives actual playable audio.
+12. The user plays, pauses and resumes audio.
+13. The user seeks through audio.
+14. The user navigates chapters.
+15. The user reads the synchronized transcript.
+16. The user asks questions about the podcast.
+17. The user saves an episode.
+18. The user refreshes the application.
+19. The user retrieves the saved episode.
+20. The user downloads audio.
+21. The user edits and deletes an episode.
+22. The user manages voice profiles.
+23. The user uploads audio into Audio Voice Lab.
+24. The user generates speech from a transcript.
+25. The user uses supported audio translation.
+26. The user tests the music-understanding workflow with an instrumental file.
+27. The user explores an appropriate 3D music scene.
+28. The user interacts with the 3D model.
+29. The user signs out.
+30. The user signs in again.
+31. A second user signs in.
+32. The second user cannot access the first user's private information.
+33. Unauthorized API requests are rejected.
+34. Invalid uploads are rejected.
+35. Failed AI requests display appropriate errors.
+36. The application works on desktop and mobile.
+
+### C. Real integration verification
+
+Test actual integrations whenever credentials and services are available.
+
+Verify:
+
+- Authentication works with Firebase.
+- Firestore actually saves and retrieves data.
+- Storage actually uploads and retrieves media.
+- Gemini actually generates responses.
+- Audio providers actually generate playable audio.
+- Voice previews actually play.
+- Audio Voice Lab produces genuine output.
+- 3D scenes actually render and respond to interaction.
+- User isolation is enforced by the backend.
+
+If external credentials are unavailable, do not fabricate successful test results.
+
+### D. Failure testing
+
+Intentionally test:
+
+- Invalid input.
+- Empty input.
+- Unsupported URLs.
+- Network failure.
+- Provider overload.
+- API timeouts.
+- Invalid authentication tokens.
+- Expired sessions.
+- Unauthorized access.
+- Invalid audio formats.
+- Oversized files.
+- Missing audio files.
+- Failed database operations.
+- Interrupted generation.
+- Empty AI responses.
+
+Verify that the application fails gracefully and provides understandable messages.
+
+### E. Retesting
+
+Whenever a test fails:
+
+1. Identify the root cause.
+2. Repair the underlying issue.
+3. Rerun the failed test.
+4. Run related regression tests.
+5. Verify that the fix has not broken other features.
+
+Do not simply retry until a test passes without investigating the failure.
+
+### F. Strict completion classifications
+
+Classify each feature as one of:
+
+- **VERIFIED:** Implementation exists and actual functionality has passed the relevant tests.
+- **PARTIALLY VERIFIED:** Some functionality works, but important cases remain untested or incomplete.
+- **BLOCKED:** Implementation requires unavailable credentials, permissions, provider support or manual configuration.
+- **NOT IMPLEMENTED:** The feature is missing or does not work.
+
+Never classify an untested feature as VERIFIED.
+
+---
+
+# PHASE 17 — FINAL PRODUCTION READINESS REVIEW
+
+Before recommending public launch:
+
+1. Review every changed file.
+2. Check for accidental removal of existing functionality.
+3. Verify frontend/backend integration.
+4. Verify authentication and ownership.
+5. Verify database configuration.
+6. Verify storage configuration.
+7. Verify environment variables.
+8. Verify deployment compatibility.
+9. Check build and runtime errors.
+10. Review security rules.
+11. Confirm no secrets were committed.
+12. Review failed and blocked tests.
+13. Confirm existing data is preserved.
+14. Confirm critical user journeys work.
+15. Confirm that the application does not falsely report successful operations.
+
+Resolve all critical and high-priority issues that can be resolved in the available environment.
+
+Do not recommend public launch if critical functionality remains broken or unverified.
+
+Do not publish or modify the production deployment without my explicit approval.
+
+---
+
+# PHASE 18 — FINAL COMPLETION REPORT
+
+After implementation and testing, provide a detailed, honest report.
+
+Include:
+
+1. Complete features implemented.
+2. Existing bugs fixed.
+3. Podcast generation improvements.
+4. Audio-generation improvements.
+5. Actual audio playback test results.
+6. AI conversation improvements.
+7. Language support status for all 15 languages.
+8. Tanglish testing results.
+9. Voice Studio status.
+10. Audio Voice Lab status.
+11. Intelligent 3D music explainer status.
+12. Firebase integration status.
+13. Authentication and authorization status.
+14. Database and storage status.
+15. User data migration status.
+16. Security test results.
+17. Performance improvements.
+18. Build and automated test results.
+19. End-to-end test results.
+20. Features that could not be verified.
+21. Missing external configuration.
+22. Remaining issues.
+23. Exact instructions for publishing the updated application.
+
+For every feature, distinguish completed work from incomplete or unverified work.
+
+Include actual test results wherever available.
+
+Never invent test results.
+
+---
+
+# ABSOLUTE FINAL INSTRUCTIONS
+
+This is an existing, personally important application.
+
+Preserve all existing work invested in Cozyland Studio.
+
+Do not create a separate replacement project.
+
+Do not unnecessarily change the established branding.
+
+Do not sacrifice working functionality.
+
+Do not use mock integrations in place of real integrations.
+
+Do not silently discard user data.
+
+Do not expose credentials.
+
+Do not claim unsupported provider capabilities.
+
+Do not use fake audio, fake waveforms or fake success states.
+
+Do not enable unauthorized voice cloning.
+
+Do not deploy without approval.
+
+Do not stop after providing recommendations.
+
+Implement as much as possible in the existing project.
+
+Test actual functionality.
+
+Repair failures.
+
+Retest after repairs.
+
+Clearly report anything blocked by external requirements.
+
+If you encounter an execution limit, missing permission, unavailable credential or manual configuration requirement, complete all independent work first and explain the exact blocker.
+
+Prioritize critical functionality over cosmetic improvements.
+
+Do not attempt to force every phase into a single unfinished implementation if doing so would compromise data integrity or application reliability. Preserve completed work and report progress accurately.
+
+# ULTIMATE OBJECTIVE
+
+Deliver Cozyland Studio as a genuinely functional, secure, reliable, multi-user AI music podcast platform.
+
+Users should be able to:
+
+- Generate engaging music podcasts.
+- Listen to natural AI hosts.
+- Create podcasts in supported languages.
+- Experience intelligent 3D music explanations.
+- Upload audio and transform speech using supported AI voices.
+- Understand and discuss uploaded music.
+- Manage their own podcast library.
+- Use real audio generation and playback.
+- Access their private content securely across sessions and devices.
+
+**THE APPLICATION MUST BE VERIFIED THROUGH REAL TESTING, NOT MERELY DECLARED COMPLETE.**
+
+COZYLAND STUDIO SHOULD BE READY FOR ITS PROPER PUBLIC LAUNCH — NOT JUST LOOK READY.

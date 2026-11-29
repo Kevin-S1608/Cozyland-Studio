@@ -1,10 +1,14 @@
 import React, { useMemo, useState } from 'react';
 import {
   Check,
+  Database,
   Edit3,
+  Loader2,
   Moon,
   Play,
+  RefreshCw,
   Search,
+  ShieldCheck,
   Sparkles,
   Sun,
   Trash2,
@@ -19,13 +23,16 @@ import {
   type PodcastLanguage,
   type PodcastStyle,
   SUPPORTED_LANGUAGES,
+  type UserDailyUsageSummary,
 } from '../types/podcast';
 import { formatTime } from '../lib/format';
 import { CoverArtwork } from './CoverArtwork';
 
 interface LibraryViewProps {
   episodes: Episode[];
-  onOpenEpisode: (ep: Episode, tab?: 'transcript' | '3d') => void;
+  loadError?: string | null;
+  onRetryLoad?: () => void;
+  onOpenEpisode: (ep: Episode) => void;
   onEpisodeUpdated: (ep: Episode) => void;
   onEpisodeDeleted: (id: string) => void;
   onGoCreate: () => void;
@@ -33,6 +40,8 @@ interface LibraryViewProps {
 
 export const LibraryView: React.FC<LibraryViewProps> = ({
   episodes,
+  loadError = null,
+  onRetryLoad,
   onOpenEpisode,
   onEpisodeUpdated,
   onEpisodeDeleted,
@@ -44,6 +53,7 @@ export const LibraryView: React.FC<LibraryViewProps> = ({
   const [editingId, setEditingId] = useState<string | null>(null);
   const [editTitle, setEditTitle] = useState<string>('');
   const [confirmDeleteId, setConfirmDeleteId] = useState<string | null>(null);
+  const [libraryError, setLibraryError] = useState<string | null>(null);
 
   const filtered = useMemo(() => {
     const q = search.trim().toLowerCase();
@@ -62,6 +72,7 @@ export const LibraryView: React.FC<LibraryViewProps> = ({
   const handleRename = async (ep: Episode) => {
     const nextTitle = editTitle.trim();
     if (!nextTitle) return;
+    setLibraryError(null);
     try {
       const res = await apiJson<{ episode: Episode }>(`/api/episodes/${ep.id}`, {
         method: 'PATCH',
@@ -69,17 +80,20 @@ export const LibraryView: React.FC<LibraryViewProps> = ({
       });
       onEpisodeUpdated(res.episode);
       setEditingId(null);
-    } catch {
+    } catch (err) {
+      setLibraryError(err instanceof Error ? err.message : 'Unable to rename episode right now.');
       setEditingId(null);
     }
   };
 
   const handleDelete = async (id: string) => {
+    setLibraryError(null);
     try {
       await apiJson(`/api/episodes/${id}`, { method: 'DELETE' });
       onEpisodeDeleted(id);
       setConfirmDeleteId(null);
-    } catch {
+    } catch (err) {
+      setLibraryError(err instanceof Error ? err.message : 'Unable to delete episode right now.');
       setConfirmDeleteId(null);
     }
   };
@@ -92,7 +106,7 @@ export const LibraryView: React.FC<LibraryViewProps> = ({
             Podcast Library
           </h1>
           <p className="text-sm text-slate-600 dark:text-slate-300 mt-1">
-            Search, filter, rename, resume playback, or open any 3D explainer.
+            Search, filter, rename, or resume playback of your saved episodes.
           </p>
         </div>
 
@@ -153,14 +167,61 @@ export const LibraryView: React.FC<LibraryViewProps> = ({
         </div>
       </div>
 
+      {/* Library Error Banner */}
+      {libraryError && (
+        <div className="rounded-xl border border-rose-300 dark:border-rose-500/30 bg-rose-50 dark:bg-rose-500/10 px-4 py-3 text-xs text-rose-700 dark:text-rose-300 flex items-center justify-between gap-3">
+          <span>{libraryError}</span>
+          <button type="button" onClick={() => setLibraryError(null)} className="underline shrink-0">
+            Dismiss
+          </button>
+        </div>
+      )}
+
+      {loadError && episodes.length > 0 && (
+        <div className="rounded-xl border border-amber-300 dark:border-amber-500/30 bg-amber-50 dark:bg-amber-500/10 px-4 py-3 text-xs text-amber-800 dark:text-amber-200 flex items-center justify-between gap-3">
+          <span>{loadError}</span>
+          {onRetryLoad && (
+            <button
+              type="button"
+              onClick={onRetryLoad}
+              className="inline-flex items-center gap-1 font-semibold underline shrink-0"
+            >
+              <RefreshCw className="w-3 h-3" />
+              Retry
+            </button>
+          )}
+        </div>
+      )}
+
       {/* Episodes Grid */}
-      {filtered.length === 0 ? (
+      {episodes.length === 0 && loadError ? (
+        <div className="rounded-2xl border border-rose-300 dark:border-rose-500/30 bg-rose-50 dark:bg-rose-500/10 p-10 text-center space-y-3">
+          <p className="font-display font-semibold text-base text-rose-800 dark:text-rose-200">
+            Unable to load episodes from Cloud Firestore
+          </p>
+          <p className="text-xs text-rose-700 dark:text-rose-300 max-w-xl mx-auto">
+            {loadError}
+          </p>
+          {onRetryLoad && (
+            <button
+              type="button"
+              onClick={onRetryLoad}
+              className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-semibold bg-rose-600 text-white hover:bg-rose-700"
+            >
+              <RefreshCw className="w-3.5 h-3.5" />
+              Retry Loading
+            </button>
+          )}
+        </div>
+      ) : filtered.length === 0 ? (
         <div className="rounded-2xl border border-dashed border-[#D8CFF2] dark:border-white/15 bg-white dark:bg-[#111526] p-10 text-center space-y-2">
           <p className="font-display font-semibold text-base text-[#18122B] dark:text-white">
-            No matching episodes found
+            {episodes.length === 0 ? 'No episodes saved yet' : 'No matching episodes found'}
           </p>
           <p className="text-xs text-slate-600 dark:text-slate-300">
-            Try clearing your filters or create a brand-new episode from a single line.
+            {episodes.length === 0
+              ? 'Create a new podcast episode in the Studio to save it to your library.'
+              : 'Try clearing your filters or create a brand-new episode from a single line.'}
           </p>
         </div>
       ) : (
@@ -175,6 +236,11 @@ export const LibraryView: React.FC<LibraryViewProps> = ({
               <div className="min-w-0 flex-1 space-y-2">
                 <div className="text-xs text-slate-600 dark:text-slate-300">
                   {ep.plan.language} · {ep.plan.style} · {formatTime(ep.totalDurationSec)}
+                  {ep.audioProvider === 'user-upload'
+                    ? ' · Custom Audio'
+                    : ep.audioProvider !== 'gemini-tts'
+                      ? ' · Script Only'
+                      : ''}
                 </div>
 
                 {editingId === ep.id ? (
@@ -216,18 +282,11 @@ export const LibraryView: React.FC<LibraryViewProps> = ({
                 <div className="flex flex-wrap items-center gap-2 pt-1">
                   <button
                     type="button"
-                    onClick={() => onOpenEpisode(ep, 'transcript')}
+                    onClick={() => onOpenEpisode(ep)}
                     className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-[#6D28D9] text-white hover:bg-[#5B21B6] whitespace-nowrap"
                   >
                     <Play className="w-3.5 h-3.5" />
                     Play &amp; Transcript
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => onOpenEpisode(ep, '3d')}
-                    className="px-3 py-1.5 rounded-lg text-xs font-medium border border-[#E5DFF5] dark:border-white/10 text-slate-700 dark:text-slate-200 hover:border-[#22D3EE] whitespace-nowrap"
-                  >
-                    3D View
                   </button>
                   <button
                     type="button"
@@ -280,6 +339,14 @@ export const LibraryView: React.FC<LibraryViewProps> = ({
   );
 };
 
+export interface UserStorageStats {
+  episodeAudioCount: number;
+  audioLabCount: number;
+  totalBytes: number;
+  quotaBytes: number;
+  persistenceMode?: 'persistent-dir' | 'ephemeral-local';
+}
+
 interface SettingsViewProps {
   theme: 'light' | 'dark';
   onThemeChange: (theme: 'light' | 'dark') => void;
@@ -289,6 +356,15 @@ interface SettingsViewProps {
   onDefaultDurationChange: (dur: PodcastDuration) => void;
   defaultStyle: PodcastStyle;
   onDefaultStyleChange: (style: PodcastStyle) => void;
+  firebaseProjectId?: string;
+  firebaseConfigured?: boolean;
+  userEmail?: string | null;
+  storageStats?: UserStorageStats | null;
+  usageSummary?: UserDailyUsageSummary | null;
+  serverPersistenceMode?: 'persistent-dir' | 'ephemeral-local' | null;
+  onImportLegacyWorkspace?: () => void;
+  legacyImporting?: boolean;
+  legacyImportMessage?: string | null;
 }
 
 export const SettingsView: React.FC<SettingsViewProps> = ({
@@ -300,7 +376,17 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
   onDefaultDurationChange,
   defaultStyle,
   onDefaultStyleChange,
+  firebaseProjectId = 'cozyland-studio-45b3f',
+  firebaseConfigured = false,
+  userEmail,
+  storageStats,
+  usageSummary = null,
+  serverPersistenceMode = null,
+  onImportLegacyWorkspace,
+  legacyImporting = false,
+  legacyImportMessage,
 }) => {
+  const effectivePersistence = storageStats?.persistenceMode || serverPersistenceMode;
   return (
     <div className="max-w-3xl space-y-6">
       <div>
@@ -308,7 +394,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
           Studio Settings
         </h1>
         <p className="text-sm text-slate-600 dark:text-slate-300 mt-1">
-          Personalize your studio theme and default episode generation preferences.
+          Personalize your studio theme, default music podcast preferences, and private account storage.
         </p>
       </div>
 
@@ -415,6 +501,127 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
             </select>
           </div>
         </div>
+      </section>
+
+      {/* Firebase Account Isolation & Free-Tier Storage */}
+      <section className="rounded-2xl border border-[#E5DFF5] dark:border-white/10 bg-white dark:bg-[#111526] p-5 space-y-4">
+        <div className="flex items-center justify-between gap-3">
+          <div className="flex items-center gap-2">
+            <Database className="w-4 h-4 text-[#0E7490] dark:text-[#22D3EE]" />
+            <h2 className="font-display font-semibold text-base text-[#18122B] dark:text-white">
+              Account Isolation &amp; Free-Tier Storage (Spark Plan)
+            </h2>
+          </div>
+          <span className="inline-flex items-center gap-1.5 text-xs font-mono-tabular text-emerald-700 dark:text-emerald-300">
+            <ShieldCheck className="w-3.5 h-3.5" />
+            {firebaseProjectId}
+          </span>
+        </div>
+
+        <p className="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">
+          {firebaseConfigured
+            ? userEmail
+              ? `Signed in as ${userEmail}. Episodes, transcripts, voice presets, and preferences are isolated to your account in Cloud Firestore (Spark free tier). Generated WAVs and Audio Voice Lab files are stored per-user on the Express backend and cached in your browser's IndexedDB—zero Blaze billing or paid Firebase Storage required.`
+              : 'Firebase Web App configuration detected (Spark Authentication + Cloud Firestore). Sign in with Google from the top bar to sync your private podcast library.'
+            : `Backend Firebase ID token verification is configured for "${firebaseProjectId}" (Spark free tier). Add your registered Web App keys (firebase-applet-config.json or VITE_FIREBASE_* env vars) to enable Google Sign-In and Cloud Firestore sync.`}
+        </p>
+
+        {userEmail && usageSummary && (
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 rounded-xl border border-[#E5DFF5] dark:border-white/10 bg-[#FAF8FF] dark:bg-white/[0.02] p-3.5 text-xs">
+            <div>
+              <div className="text-slate-500 dark:text-slate-400">Daily Podcasts Remaining</div>
+              <div className="font-mono-tabular font-semibold text-[#5B21B6] dark:text-[#C4B5FD] mt-0.5">
+                {usageSummary.podcast.remaining} / {usageSummary.podcast.limit} ({usageSummary.podcast.used} used)
+              </div>
+            </div>
+            <div>
+              <div className="text-slate-500 dark:text-slate-400">Daily AI Audio Remaining</div>
+              <div className="font-mono-tabular font-semibold text-[#0E7490] dark:text-[#22D3EE] mt-0.5">
+                {usageSummary.audio.remaining} / {usageSummary.audio.limit} ({usageSummary.audio.used} used)
+              </div>
+            </div>
+            <div>
+              <div className="text-slate-500 dark:text-slate-400">Daily Allowance Reset</div>
+              <div className="font-mono-tabular font-semibold text-[#18122B] dark:text-white mt-0.5">
+                00:00 UTC ({usageSummary.dateKeyUtc})
+              </div>
+            </div>
+          </div>
+        )}
+
+        {userEmail && storageStats && (
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 rounded-xl border border-[#E5DFF5] dark:border-white/10 bg-[#FAF8FF] dark:bg-white/[0.02] p-3.5 text-xs">
+            <div>
+              <div className="text-slate-500 dark:text-slate-400">Backend Audio Used</div>
+              <div className="font-mono-tabular font-semibold text-[#18122B] dark:text-white mt-0.5">
+                {(storageStats.totalBytes / (1024 * 1024)).toFixed(2)} MB /{' '}
+                {Math.round(storageStats.quotaBytes / (1024 * 1024))} MB
+              </div>
+            </div>
+            <div>
+              <div className="text-slate-500 dark:text-slate-400">Episode WAV Masters</div>
+              <div className="font-mono-tabular font-semibold text-[#18122B] dark:text-white mt-0.5">
+                {storageStats.episodeAudioCount} stored
+              </div>
+            </div>
+            <div>
+              <div className="text-slate-500 dark:text-slate-400">Audio Voice Lab Items</div>
+              <div className="font-mono-tabular font-semibold text-[#18122B] dark:text-white mt-0.5">
+                {storageStats.audioLabCount} sessions
+              </div>
+            </div>
+          </div>
+        )}
+
+        <div className="rounded-xl border border-[#E5DFF5] dark:border-white/10 bg-[#FAF8FF] dark:bg-[#090B14] p-3.5 space-y-1.5 text-[11px] text-slate-600 dark:text-slate-300 leading-relaxed">
+          <div className="font-semibold text-[#18122B] dark:text-white">
+            Free-Tier Quotas &amp; Limitations
+          </div>
+          <ul className="list-disc pl-4 space-y-1">
+            <li>
+              <strong>Firebase Spark Plan:</strong> Cloud Firestore allows 50k reads, 20k writes, and 20k deletes/day (1 GiB total storage, 1 MiB max per episode document). Firebase Storage / Blaze billing is not used.
+            </li>
+            <li>
+              <strong>Backend &amp; Browser Audio Limits:</strong> 200 MB per-user server audio quota, 15 MB max upload per track (10 MB for voice calibration), and up to 24 cached audio tracks (40 MB max/file) in browser IndexedDB.
+            </li>
+            <li>
+              <strong>Server Storage Persistence:</strong>{' '}
+              {effectivePersistence === 'persistent-dir'
+                ? 'Active mode: Persistent directory (COZYLAND_DATA_DIR mounted). Server WAV files survive restarts on this host.'
+                : effectivePersistence === 'ephemeral-local'
+                ? 'Active mode: Ephemeral local disk (COZYLAND_DATA_DIR not set). Server WAV files can reset on container restart; transcripts stay in Firestore and audio can be re-synthesized anytime.'
+                : 'On stateless containers without a mounted persistent disk (COZYLAND_DATA_DIR), server WAV files can reset on restart; transcripts remain safe in Firestore and audio can be re-synthesized anytime.'}
+            </li>
+            <li>
+              <strong>Browser Cache Scope:</strong> Browser IndexedDB audio cache lives inside the current browser on this device (switching browsers or devices re-downloads from the server if still present, or lets you re-synthesize in one click).
+            </li>
+          </ul>
+        </div>
+
+        {userEmail && onImportLegacyWorkspace && (
+          <div className="pt-2 border-t border-[#EEEAF9] dark:border-white/10 flex flex-wrap items-center justify-between gap-3">
+            <div className="text-xs text-slate-600 dark:text-slate-300">
+              Have episodes created before account sign-in? Import legacy workspace data into your personal account safely.
+            </div>
+            <button
+              type="button"
+              onClick={onImportLegacyWorkspace}
+              disabled={legacyImporting}
+              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold border border-[#E5DFF5] dark:border-white/15 hover:border-[#8B5CF6] text-[#18122B] dark:text-white disabled:opacity-50 whitespace-nowrap"
+            >
+              {legacyImporting ? (
+                <Loader2 className="w-3.5 h-3.5 animate-spin" />
+              ) : (
+                <RefreshCw className="w-3.5 h-3.5 text-[#8B5CF6]" />
+              )}
+              {legacyImporting ? 'Importing...' : 'Import Legacy Workspace'}
+            </button>
+          </div>
+        )}
+
+        {legacyImportMessage && (
+          <p className="text-xs text-[#5B21B6] dark:text-[#C4B5FD]">{legacyImportMessage}</p>
+        )}
       </section>
     </div>
   );

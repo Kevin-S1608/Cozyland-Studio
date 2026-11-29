@@ -4,11 +4,11 @@
 
 ### 🎙️ One idea. Two voices. A whole new way to explore.
 
-**An AI-powered podcast and interactive 3D explainer studio.**
+**An AI-powered two-host podcast and audio storytelling studio.**
 
-Create conversations, listen to ideas unfold, and explore complex topics through immersive audio-visual experiences.
+Create conversations, listen to ideas unfold, and explore complex topics through AI-generated host audio and interactive transcripts.
 
-<img src="https://img.shields.io/badge/AI-Google%20Gemini-8DAEAC?style=for-the-badge&labelColor=101D2C" alt="Google Gemini"/> <img src="https://img.shields.io/badge/FRONTEND-React%20%2B%20TypeScript-8DAEAC?style=for-the-badge&labelColor=101D2C" alt="React and TypeScript"/> <img src="https://img.shields.io/badge/BACKEND-Node%20%2B%20Express-D5D5C9?style=for-the-badge&labelColor=101D2C" alt="Node and Express"/> <img src="https://img.shields.io/badge/EXPERIENCE-Audio%20%2B%203D-287C78?style=for-the-badge&labelColor=101D2C" alt="Audio and 3D"/>
+<img src="https://img.shields.io/badge/AI-Google%20Gemini-8DAEAC?style=for-the-badge&labelColor=101D2C" alt="Google Gemini"/> <img src="https://img.shields.io/badge/FRONTEND-React%20%2B%20TypeScript-8DAEAC?style=for-the-badge&labelColor=101D2C" alt="React and TypeScript"/> <img src="https://img.shields.io/badge/BACKEND-Node%20%2B%20Express-D5D5C9?style=for-the-badge&labelColor=101D2C" alt="Node and Express"/> <img src="https://img.shields.io/badge/EXPERIENCE-AI%20Podcasts-287C78?style=for-the-badge&labelColor=101D2C" alt="AI Podcasts"/>
 
 <sub>Built to make curiosity sound better and ideas feel closer.</sub>
 
@@ -18,11 +18,11 @@ Create conversations, listen to ideas unfold, and explore complex topics through
 
 ## 🌌 Enter Cozyland
 
-Cozyland Studio is an AI-powered creative application developed with Google AI Studio. It turns a topic, question, article, or reference link into a two-host podcast experience — complete with AI-generated dialogue, natural-sounding speech, synchronized transcripts, custom cover artwork, and an interactive 3D explainer.
+Cozyland Studio is an AI-powered creative application developed with Google AI Studio. It turns a topic, question, article, or reference link into a two-host podcast experience — complete with AI-generated dialogue, natural-sounding speech, synchronized transcripts, and custom cover artwork.
 
-At the heart of the experience are **Riya and Arjun**, two AI podcast hosts who bring ideas to life through conversational storytelling. Listen to their discussion, follow every spoken turn, jump to moments in the audio, and explore the subject through a connected 3D scene.
+At the heart of the experience are **Riya and Arjun**, two AI podcast hosts who bring ideas to life through conversational storytelling. Listen to their discussion, follow every spoken turn, jump to moments in the audio, and explore the subject through follow-up episode Q&A.
 
-Cozyland brings conversational AI, audio generation, visual storytelling, and interactive exploration together in one creative workspace.
+Cozyland brings conversational AI, audio generation, and visual storytelling together in one creative workspace.
 
 > **The Cozyland idea:** learning should feel less like studying a page and more like getting pulled into a great conversation.
 
@@ -55,8 +55,8 @@ Follow each spoken turn with speaker and timing details. Select a transcript lin
 </tr>
 <tr>
 <td width="50%" valign="top">
-<h3>🪐 Interactive 3D Explainers</h3>
-Explore generated scenes with selectable nodes, connected concepts, labels, camera controls, and chapter-aware highlighting.
+<h3>⚡ Daily Quota Controls</h3>
+Built-in free-user daily limits for podcast creation and AI audio synthesis with automatic 00:00 UTC resets and no-charge failed audio retries.
 </td>
 <td width="50%" valign="top">
 <h3>🎨 Custom Cover Artwork</h3>
@@ -91,9 +91,9 @@ Keep generated episodes together, revisit previous conversations, and continue e
 |:---:|---|
 | **01 · Input** | Enter a topic, question, article, or reference URL. |
 | **02 · Shape** | Choose the language, duration, and podcast style. |
-| **03 · Generate** | Prepare the conversation, quality review, artwork direction, and 3D scene with Gemini-powered workflows. |
+| **03 · Generate** | Prepare the conversation, quality review, and artwork direction with Gemini-powered workflows. |
 | **04 · Listen** | Synthesize host speech and assemble the episode audio. |
-| **05 · Explore** | Follow the transcript, ask questions, and interact with the 3D explainer. |
+| **05 · Explore** | Follow the synchronized transcript and ask follow-up questions in the episode workspace. |
 
 <p align="center"><sub>A staged generation pipeline helps track progress and provides an audio retry path without restarting the entire creative process.</sub></p>
 
@@ -101,10 +101,9 @@ Keep generated episodes together, revisit previous conversations, and continue e
 
 - **Studio** — start a new episode and revisit recent creations.
 - **Transcript** — listen, follow the synchronized dialogue, and ask episode-related questions.
-- **3D Explorer** — inspect the generated scene and explore connected concepts.
 - **Voice Studio** — customize host voices, preview delivery, and manage voice profiles.
 - **Library** — return to saved episodes.
-- **Settings** — manage workspace preferences.
+- **Settings** — manage workspace preferences and check daily usage allowances.
 
 The interface includes light and dark themes. Preferences such as language, duration, style, and host voice configuration are stored locally in the browser.
 
@@ -116,7 +115,6 @@ The interface includes light and dark themes. Preferences such as language, dura
 | **AI development platform** | Google AI Studio |
 | **AI integration** | Google Gemini API · @google/genai |
 | **Audio** | Gemini text-to-speech · Browser Audio APIs |
-| **3D experience** | Three.js · WebGL · OrbitControls |
 | **Interface & motion** | Tailwind CSS · Motion · Lucide React |
 | **Backend** | Node.js · Express · TypeScript |
 | **Validation & uploads** | Zod · Multer |
@@ -130,14 +128,14 @@ Cozyland-Studio/
 │   ├── ai.ts                  # Gemini client and AI utilities
 │   ├── podcastPipeline.ts     # Podcast generation pipeline
 │   ├── security.ts            # Server-side security helpers
-│   └── storage.ts             # Episode and voice-profile storage
+│   ├── storage.ts             # Episode and voice-profile storage
+│   └── usageLimits.ts         # Per-user daily podcast & audio quota enforcement
 │
 ├── src/
 │   ├── assets/images/         # Studio and host artwork
 │   ├── components/
 │   │   ├── AudioPlayerBar.tsx
 │   │   ├── CoverArtwork.tsx
-│   │   ├── Explainer3D.tsx
 │   │   ├── LibrarySettingsViews.tsx
 │   │   ├── StudioCreateView.tsx
 │   │   ├── TranscriptChatView.tsx
@@ -213,7 +211,6 @@ Cozyland is an evolving creative project. Future improvements are focused on:
 
 - A smoother and more resilient generation and playback workflow.
 - More expressive podcast styles and voice controls.
-- Richer interactive 3D scenes and learning experiences.
 - Better episode organization and sharing.
 - A polished, dependable deployment experience.
 

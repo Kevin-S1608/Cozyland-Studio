@@ -17,12 +17,14 @@ export const HostVoiceConfigSchema = z.object({
   deliveryStyle: z
     .enum(['Conversational', 'Storyteller', 'Journalist', 'Educator', 'Tech Analyst'])
     .default('Conversational'),
+  pauseStyle: z.enum(['Tight', 'Natural', 'Thoughtful']).optional(),
+  pronunciationHint: z.string().max(240).optional(),
   customProfileId: z.string().max(120).optional(),
   calibrationNote: z.string().max(400).optional(),
 });
 
 export const StageARequestSchema = z.object({
-  topicInput: z.string().trim().min(1, 'Please enter a topic, question, or URL.').max(12000),
+  topicInput: z.string().trim().min(1, 'Please enter a music topic, question, or URL.').max(12000),
   referenceUrl: z.string().trim().max(2048).optional().or(z.literal('')),
   language: z.enum(SUPPORTED_LANGUAGES).default('English'),
   duration: z.enum(PODCAST_DURATIONS).default('short'),
@@ -35,6 +37,7 @@ export const StageBRequestSchema = z.object({
   language: z.enum(SUPPORTED_LANGUAGES).default('English'),
   duration: z.enum(PODCAST_DURATIONS).default('short'),
   style: z.enum(PODCAST_STYLES).default('Conversational'),
+  requestId: z.string().trim().min(1).max(120).optional(),
   plan: z.any().optional(),
   voiceConfig: z
     .object({
@@ -59,11 +62,22 @@ export const StageDRequestSchema = z.object({
       })
     )
     .min(1)
-    .max(60),
+    .max(80),
   voiceConfig: z.object({
     Riya: HostVoiceConfigSchema,
     Arjun: HostVoiceConfigSchema,
   }),
+  episodeSnapshot: z
+    .object({
+      topicInput: z.string().min(1).max(12000),
+      referenceUrl: z.string().max(2048).optional(),
+      createdAt: z.string().max(64).optional(),
+      plan: z.any(),
+      conclusion: z.string().max(6000).default(''),
+      qcReport: z.any().optional(),
+      coverSpec: z.any().optional(),
+    })
+    .optional(),
 });
 
 export const ChatRequestSchema = z.object({
@@ -87,6 +101,38 @@ export const VoiceProfileSaveSchema = z.object({
   calibrationSummary: z.string().max(500).optional(),
   consentConfirmed: z.boolean().optional(),
   sampleDurationSec: z.number().min(0).max(600).optional(),
+});
+
+export const AudioLabTranslateSchema = z.object({
+  assetId: z.string().trim().min(1).max(120).optional(),
+  text: z.string().trim().min(1, 'Transcript text is required for translation.').max(20000),
+  targetLanguage: z.enum(SUPPORTED_LANGUAGES),
+});
+
+export const AudioLabSynthesizeSchema = z.object({
+  assetId: z.string().trim().min(1).max(120).optional(),
+  text: z.string().trim().min(1, 'Enter or edit text to synthesize.').max(12000),
+  language: z.enum(SUPPORTED_LANGUAGES).default('English'),
+  voiceConfig: HostVoiceConfigSchema,
+  speakerLabel: z.enum(['Riya', 'Arjun']).default('Riya'),
+});
+
+export const AudioLabCommentarySchema = z.object({
+  assetId: z.string().trim().min(1).max(120),
+  language: z.enum(SUPPORTED_LANGUAGES).default('English'),
+  focusNote: z.string().trim().max(400).optional(),
+  voiceConfig: z
+    .object({
+      Riya: HostVoiceConfigSchema,
+      Arjun: HostVoiceConfigSchema,
+    })
+    .optional(),
+});
+
+export const AttachLabAudioSchema = z.object({
+  assetId: z.string().trim().min(1, 'Audio lab asset ID is required.').max(120),
+  durationSec: z.number().min(0).max(7200).optional(),
+  episodeSnapshot: z.any().optional(),
 });
 
 const HEX_COLOR_RE = /^#[0-9a-fA-F]{6}$/;
@@ -137,14 +183,14 @@ export function isPrivateOrReservedIp(ip: string): boolean {
   const parts = ip.split('.').map(Number);
   if (parts.length !== 4 || parts.some((n) => Number.isNaN(n))) return true;
   const [a, b] = parts;
-  if (a === 0) return true; // 0.0.0.0/8
-  if (a === 10) return true; // 10.0.0.0/8
-  if (a === 127) return true; // 127.0.0.0/8 loopback
-  if (a === 169 && b === 254) return true; // 169.254.0.0/16 link-local / cloud metadata
-  if (a === 172 && b >= 16 && b <= 31) return true; // 172.16.0.0/12
-  if (a === 192 && b === 168) return true; // 192.168.0.0/16
-  if (a === 100 && b >= 64 && b <= 127) return true; // CGNAT
-  if (a >= 224) return true; // Multicast / reserved
+  if (a === 0) return true;
+  if (a === 10) return true;
+  if (a === 127) return true;
+  if (a === 169 && b === 254) return true;
+  if (a === 172 && b >= 16 && b <= 31) return true;
+  if (a === 192 && b === 168) return true;
+  if (a === 100 && b >= 64 && b <= 127) return true;
+  if (a >= 224) return true;
   return false;
 }
 
@@ -229,7 +275,7 @@ export async function safeFetchUrlText(rawUrl: string): Promise<{ title: string;
       redirect: 'manual',
       signal: controller.signal,
       headers: {
-        'User-Agent': 'CozylandBot/1.0 (+https://cozyland.studio)',
+        'User-Agent': 'CozylandBot/1.0 (+https://cozyland.ai.studio)',
         Accept: 'text/html,text/plain,application/xhtml+xml;q=0.9',
       },
     });
@@ -328,29 +374,85 @@ export const ALLOWED_AUDIO_MIME_TYPES = new Set([
   'audio/ogg',
 ]);
 
+export const ALLOWED_AUDIO_EXTENSIONS = new Set(['wav', 'mp3', 'm4a', 'flac', 'webm', 'ogg']);
+
+const MIME_TO_CANONICAL_FORMAT: Record<string, { ext: string; mimeType: string }> = {
+  'audio/wav': { ext: 'wav', mimeType: 'audio/wav' },
+  'audio/x-wav': { ext: 'wav', mimeType: 'audio/wav' },
+  'audio/wave': { ext: 'wav', mimeType: 'audio/wav' },
+  'audio/mpeg': { ext: 'mp3', mimeType: 'audio/mpeg' },
+  'audio/mp3': { ext: 'mp3', mimeType: 'audio/mpeg' },
+  'audio/mp4': { ext: 'm4a', mimeType: 'audio/mp4' },
+  'audio/x-m4a': { ext: 'm4a', mimeType: 'audio/mp4' },
+  'audio/m4a': { ext: 'm4a', mimeType: 'audio/mp4' },
+  'audio/aac': { ext: 'm4a', mimeType: 'audio/aac' },
+  'audio/flac': { ext: 'flac', mimeType: 'audio/flac' },
+  'audio/x-flac': { ext: 'flac', mimeType: 'audio/flac' },
+  'audio/webm': { ext: 'webm', mimeType: 'audio/webm' },
+  'audio/ogg': { ext: 'ogg', mimeType: 'audio/ogg' },
+};
+
+const EXT_TO_CANONICAL_MIME: Record<string, string> = {
+  wav: 'audio/wav',
+  mp3: 'audio/mpeg',
+  m4a: 'audio/mp4',
+  flac: 'audio/flac',
+  webm: 'audio/webm',
+  ogg: 'audio/ogg',
+};
+
+export function resolveSafeAudioFormat(
+  extOrFileName?: string,
+  mimeType?: string
+): { ext: string; mimeType: string } {
+  const rawExt = (extOrFileName || '')
+    .split('.')
+    .pop()
+    ?.replace(/[^a-zA-Z0-9]/g, '')
+    .toLowerCase();
+  const normalizedMime = (mimeType || '').split(';')[0].trim().toLowerCase();
+  const fromMime = MIME_TO_CANONICAL_FORMAT[normalizedMime];
+
+  if (rawExt && ALLOWED_AUDIO_EXTENSIONS.has(rawExt)) {
+    return {
+      ext: rawExt,
+      mimeType: fromMime?.ext === rawExt ? fromMime.mimeType : EXT_TO_CANONICAL_MIME[rawExt],
+    };
+  }
+  if (fromMime) {
+    return fromMime;
+  }
+  return { ext: 'wav', mimeType: 'audio/wav' };
+}
+
 export function validateAudioBufferMagic(buffer: Buffer, mimeType: string): boolean {
-  if (buffer.length < 16) return false;
+  if (!buffer || buffer.length < 16) return false;
+  const snippet = buffer.subarray(0, 64).toString('utf8').trimStart().toLowerCase();
+  if (
+    snippet.startsWith('<!') ||
+    snippet.startsWith('<html') ||
+    snippet.startsWith('<svg') ||
+    snippet.startsWith('<?xml') ||
+    snippet.startsWith('<script') ||
+    snippet.startsWith('#!')
+  ) {
+    return false;
+  }
+
   const headAscii = buffer.subarray(0, 12).toString('ascii');
-  // WAV: RIFF....WAVE
   if (headAscii.startsWith('RIFF') && headAscii.includes('WAVE')) return true;
-  // MP3: ID3 or MPEG frame sync 0xFF 0xFB/0xF3/0xF2
   if (headAscii.startsWith('ID3')) return true;
   if (buffer[0] === 0xff && (buffer[1] & 0xe0) === 0xe0) return true;
-  // FLAC: fLaC
   if (headAscii.startsWith('fLaC')) return true;
-  // OGG: OggS
   if (headAscii.startsWith('OggS')) return true;
-  // M4A / MP4: ftyp at offset 4
   if (buffer.subarray(4, 8).toString('ascii') === 'ftyp') return true;
-  // WebM / Matroska: 0x1A 0x45 0xDF 0xA3
   if (buffer[0] === 0x1a && buffer[1] === 0x45 && buffer[2] === 0xdf && buffer[3] === 0xa3) return true;
-  // Fallback if mimeType is explicitly audio/* and not obviously text/executable
-  if (ALLOWED_AUDIO_MIME_TYPES.has(mimeType.toLowerCase())) {
-    const snippet = buffer.subarray(0, 64).toString('utf8').trimStart();
-    if (snippet.startsWith('<!') || snippet.startsWith('<html') || snippet.startsWith('#!')) {
-      return false;
-    }
+
+  // Allow explicitly recognized AAC/ADTS streams only if binary (non-printable or non-text)
+  const normalizedMime = (mimeType || '').split(';')[0].trim().toLowerCase();
+  if (normalizedMime === 'audio/aac' && buffer[0] === 0xff && (buffer[1] & 0xf0) === 0xf0) {
     return true;
   }
+
   return false;
 }

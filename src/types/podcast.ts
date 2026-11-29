@@ -1,6 +1,7 @@
 export const SUPPORTED_LANGUAGES = [
   'English',
   'Hinglish',
+  'Tanglish',
   'Hindi',
   'Tamil',
   'Telugu',
@@ -55,41 +56,41 @@ export const GEMINI_VOICE_CATALOG: GeminiVoiceCatalogEntry[] = [
     name: 'Kore',
     label: 'Kore',
     register: 'Warm Alto',
-    timbre: 'Clear, expressive, nurturing',
+    timbre: 'Warm, bright, expressive, clear',
     recommendedFor: 'Riya',
-    description: 'Balanced studio warmth ideal for explaining concepts smoothly.',
+    description: 'Relaxed, expressive feminine studio voice suited for warm, playful modern music hosting.',
   },
   {
     name: 'Zephyr',
     label: 'Zephyr',
     register: 'Bright Soprano',
-    timbre: 'Crisp, upbeat, articulate',
+    timbre: 'Bright, crisp, playful, upbeat',
     recommendedFor: 'Riya',
-    description: 'Energetic conversational delivery with natural pacing.',
-  },
-  {
-    name: 'Puck',
-    label: 'Puck',
-    register: 'Dynamic Tenor',
-    timbre: 'Curious, agile, engaging',
-    recommendedFor: 'Arjun',
-    description: 'Lively co-host cadence suited for sharp questions and banter.',
+    description: 'Light, energetic conversational cadence with clear diction for lively storytelling.',
   },
   {
     name: 'Charon',
     label: 'Charon',
     register: 'Deep Baritone',
-    timbre: 'Grounded, resonant, calm',
+    timbre: 'Smooth, deeper, calm, grounded',
     recommendedFor: 'Arjun',
-    description: 'Authoritative studio presence for deep dives and analysis.',
+    description: 'Naturally deeper, smooth, relaxed masculine presence with effortless chill co-host energy.',
   },
   {
     name: 'Fenrir',
     label: 'Fenrir',
     register: 'Rich Mid-Low',
-    timbre: 'Storytelling, vivid, bold',
-    recommendedFor: 'Either',
-    description: 'Expressive narrative voice great for storytelling and interviews.',
+    timbre: 'Warm, mid-low, witty, expressive',
+    recommendedFor: 'Arjun',
+    description: 'Smooth mid-low storytelling timbre with engaging conversational warmth and presence.',
+  },
+  {
+    name: 'Puck',
+    label: 'Puck',
+    register: 'Dynamic Tenor',
+    timbre: 'Curious, agile, witty, engaging',
+    recommendedFor: 'Arjun',
+    description: 'Lively co-host cadence suited for quick banter, curious follow-ups, and playful reactions.',
   },
 ];
 
@@ -101,6 +102,7 @@ export type VoiceDeliveryStyle =
   | 'Journalist'
   | 'Educator'
   | 'Tech Analyst';
+export type PauseStyle = 'Tight' | 'Natural' | 'Thoughtful';
 
 export interface HostVoiceConfig {
   voiceName: GeminiVoiceName;
@@ -108,12 +110,15 @@ export interface HostVoiceConfig {
   expressiveness: ExpressivenessLevel;
   energy: EnergyLevel;
   deliveryStyle: VoiceDeliveryStyle;
+  pauseStyle?: PauseStyle;
+  pronunciationHint?: string;
   customProfileId?: string;
   calibrationNote?: string;
 }
 
 export interface VoiceProfile {
   id: string;
+  ownerUid?: string;
   name: string;
   assignedHost: 'Riya' | 'Arjun';
   config: HostVoiceConfig;
@@ -122,6 +127,7 @@ export interface VoiceProfile {
   consentConfirmed?: boolean;
   sampleDurationSec?: number;
   createdAt: string;
+  updatedAt?: string;
 }
 
 export interface EpisodeChapter {
@@ -163,35 +169,20 @@ export interface DialogueTurn {
   errorMessage?: string;
 }
 
-export interface SceneNode {
-  id: string;
-  label: string;
-  role: 'core' | 'primary' | 'secondary' | 'detail';
-  category: string;
-  summary: string;
-  chapterId: string;
-  position: [number, number, number];
-  scale: number;
-  color: string;
-  shape: 'sphere' | 'octahedron' | 'torus' | 'box' | 'cylinder' | 'icosahedron' | 'ring';
+export interface DailyQuotaStatus {
+  used: number;
+  limit: number;
+  remaining: number;
+  resetAtUtc: string;
 }
 
-export interface SceneEdge {
-  id: string;
-  from: string;
-  to: string;
-  label: string;
-  flowDirection: 'forward' | 'bidirectional';
-  strength: number;
-}
-
-export interface ExplainerSceneData {
-  domainType: string;
-  title: string;
-  summary: string;
-  centralMetaphor: string;
-  nodes: SceneNode[];
-  edges: SceneEdge[];
+export interface UserDailyUsageSummary {
+  dateKeyUtc: string;
+  timezone: 'UTC';
+  resetAtUtc: string;
+  podcast: DailyQuotaStatus;
+  audio: DailyQuotaStatus;
+  failedAudioEpisodeIds: string[];
 }
 
 export interface CoverArtSpec {
@@ -221,6 +212,7 @@ export interface ChatMessage {
 
 export interface Episode {
   id: string;
+  ownerUid?: string;
   topicInput: string;
   referenceUrl?: string;
   createdAt: string;
@@ -229,12 +221,11 @@ export interface Episode {
   dialogue: DialogueTurn[];
   conclusion: string;
   qcReport: QualityControlReport;
-  scene3D: ExplainerSceneData;
   coverSpec: CoverArtSpec;
   coverImageDataUrl?: string;
   audioUrl?: string;
   totalDurationSec: number;
-  audioProvider: 'gemini-tts' | 'browser-fallback' | 'none';
+  audioProvider: 'gemini-tts' | 'user-upload' | 'browser-fallback' | 'none';
   voiceConfig: {
     Riya: HostVoiceConfig;
     Arjun: HostVoiceConfig;
@@ -242,12 +233,54 @@ export interface Episode {
   chatHistory: ChatMessage[];
 }
 
+export type AudioClassification = 'speech' | 'music' | 'instrumental' | 'mixed' | 'other';
+
+export interface AudioSegmentDetail {
+  id: string;
+  speakerLabel: string;
+  text: string;
+  startSec?: number;
+  endSec?: number;
+  pauseAfterSec?: number;
+}
+
+export interface MusicProfileAnalysis {
+  isMusicOrInstrumental: boolean;
+  styleOrTradition: string;
+  moodAndFeel: string;
+  perceivedInstruments: string[];
+  tempoImpression: string;
+  harmonicSummary: string;
+  commentaryBrief: string;
+  honestLimitationsNote: string;
+}
+
+export interface AudioLabAnalysisResult {
+  id: string;
+  ownerUid?: string;
+  fileName: string;
+  mimeType: string;
+  sizeBytes: number;
+  durationSec: number;
+  classification: AudioClassification;
+  detectedLanguage: string;
+  transcript: string;
+  segments: AudioSegmentDetail[];
+  musicProfile?: MusicProfileAnalysis;
+  limitationsNote?: string;
+  originalAudioUrl: string;
+  generatedAudioUrl?: string;
+  translatedLanguage?: PodcastLanguage;
+  translatedText?: string;
+  createdAt: string;
+}
+
 export type PipelineStageId =
   | 'understanding'
   | 'planning'
   | 'writing'
   | 'quality_control'
-  | 'visualizing'
+  | 'cover_art'
   | 'audio_hosts'
   | 'audio_combining'
   | 'finalizing';
@@ -258,7 +291,6 @@ export interface GenerationProgressEvent {
     | 'plan'
     | 'dialogue_line'
     | 'qc_report'
-    | 'visualization'
     | 'cover_spec'
     | 'audio_progress'
     | 'done'
@@ -270,11 +302,11 @@ export interface GenerationProgressEvent {
   turns?: DialogueTurn[];
   conclusion?: string;
   qcReport?: QualityControlReport;
-  scene3D?: ExplainerSceneData;
   coverSpec?: CoverArtSpec;
   completedSegments?: number;
   totalSegments?: number;
   episode?: Episode;
+  usage?: UserDailyUsageSummary;
   error?: string;
   code?: string;
 }

@@ -1,15 +1,20 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import {
   Download,
+  Loader2,
   Pause,
   Play,
+  RefreshCw,
   SkipBack,
   SkipForward,
   Volume2,
   VolumeX,
 } from 'lucide-react';
 import type { DialogueTurn, Episode } from '../types/podcast';
+import { apiDownloadWithAuth, apiFetchBlob } from '../lib/api';
+import { getCachedAudioBlob, putCachedAudioBlob } from '../lib/localAudioCache';
 import { formatTime } from '../lib/format';
+import { findActiveTurnAtTime } from '../lib/voiceDefaults';
 import { CoverArtwork } from './CoverArtwork';
 import RIYA_AVATAR from '../assets/images/host_riya_avatar_160.webp';
 import ARJUN_AVATAR from '../assets/images/host_arjun_avatar_160.webp';
@@ -19,6 +24,7 @@ export { formatTime };
 const SPEEDS = [0.75, 1, 1.25, 1.5, 2];
 
 interface AudioPlayerBarProps {
+  uid?: string;
   episode: Episode;
   currentTimeSec: number;
   isPlaying: boolean;
@@ -28,9 +34,13 @@ interface AudioPlayerBarProps {
   onPlayingChange: (playing: boolean) => void;
   onSeekTo: (sec: number, autoPlay?: boolean) => void;
   onOpenTranscript: () => void;
+  onRetryAudio?: (episode: Episode) => void;
+  isRetryingAudio?: boolean;
+  onAnalyserReady?: (getter: (() => AnalyserNode | null) | null) => void;
 }
 
 export const AudioPlayerBar: React.FC<AudioPlayerBarProps> = ({
+  uid,
   episode,
   currentTimeSec,
   isPlaying,
@@ -40,6 +50,9 @@ export const AudioPlayerBar: React.FC<AudioPlayerBarProps> = ({
   onPlayingChange,
   onSeekTo,
   onOpenTranscript,
+  onRetryAudio,
+  isRetryingAudio = false,
+  onAnalyserReady,
 }) => {
   const audioRef = useRef<HTMLAudioElement | null>(null);
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
@@ -53,19 +66,22 @@ export const AudioPlayerBar: React.FC<AudioPlayerBarProps> = ({
   const [muted, setMuted] = useState<boolean>(false);
   const [playbackRate, setPlaybackRate] = useState<number>(1);
   const [audioError, setAudioError] = useState<string | null>(null);
-  const fallbackTimerRef = useRef<number | null>(null);
+  const [canReloadAudio, setCanReloadAudio] = useState<boolean>(false);
+  const [reloadNonce, setReloadNonce] = useState<number>(0);
+  const [resolvedAudioSrc, setResolvedAudioSrc] = useState<string | null>(null);
+  const [resolvedAudioMime, setResolvedAudioMime] = useState<string>('audio/wav');
+  const [loadingAudio, setLoadingAudio] = useState<boolean>(false);
+  const [downloadingWav, setDownloadingWav] = useState<boolean>(false);
   const pendingSeekRef = useRef<number | null>(null);
 
-  const isRealAudio = episode.audioProvider === 'gemini-tts' && Boolean(episode.audioUrl);
+  const isCustomUpload = episode.audioProvider === 'user-upload';
+  const isRealAudio =
+    (episode.audioProvider === 'gemini-tts' || isCustomUpload) && Boolean(episode.audioUrl);
 
-  const activeTurn: DialogueTurn | undefined = useMemo(() => {
-    if (!episode.dialogue.length) return undefined;
-    return (
-      episode.dialogue.find(
-        (t) => currentTimeSec >= t.startTimeSec && currentTimeSec <= t.endTimeSec + 0.25
-      ) || episode.dialogue[0]
-    );
-  }, [episode.dialogue, currentTimeSec]);
+  const activeTurn: DialogueTurn | undefined = useMemo(
+    () => findActiveTurnAtTime(episode.dialogue, currentTimeSec),
+    [episode.dialogue, currentTimeSec]
+  );
 
   const currentChapterIndex = useMemo(() => {
     if (!episode.plan.chapters.length) return 0;
@@ -76,18 +92,112 @@ export const AudioPlayerBar: React.FC<AudioPlayerBarProps> = ({
   }, [episode.plan.chapters, currentTimeSec]);
 
   useEffect(() => {
+    pendingSeekRef.current = null;
     setDuration(episode.totalDurationSec || 0);
     setAudioError(null);
+    setCanReloadAudio(false);
   }, [episode.id, episode.totalDurationSec, episode.audioUrl]);
+
+  // Fetch authenticated backend audio stream and cache in user-isolated IndexedDB for free-tier resilience
+  useEffect(() => {
+    setResolvedAudioSrc(null);
+    if (!isRealAudio) {
+      setLoadingAudio(false);
+      return;
+    }
+
+    const controller = new AbortController();
+    let createdObjectUrl: string | null = null;
+    let active = true;
+
+    const loadAudioSource = async () => {
+      setLoadingAudio(true);
+      setAudioError(null);
+      setCanReloadAudio(false);
+      try {
+        if (episode.audioUrl && episode.audioUrl.startsWith('/api')) {
+          try {
+            const { blob, objectUrl } = await apiFetchBlob(episode.audioUrl, controller.signal);
+            if (!active) {
+              URL.revokeObjectURL(objectUrl);
+              return;
+            }
+            createdObjectUrl = objectUrl;
+            setResolvedAudioSrc(objectUrl);
+            setResolvedAudioMime(blob.type || 'audio/wav');
+            setLoadingAudio(false);
+            void putCachedAudioBlob(uid, 'episode', episode.id, blob);
+            return;
+          } catch (apiErr) {
+            if ((apiErr as Error).name === 'AbortError' || controller.signal.aborted) return;
+            const cachedBlob = await getCachedAudioBlob(uid, 'episode', episode.id);
+            if (!active) return;
+            if (cachedBlob) {
+              const cachedUrl = URL.createObjectURL(cachedBlob);
+              createdObjectUrl = cachedUrl;
+              setResolvedAudioSrc(cachedUrl);
+              setResolvedAudioMime(cachedBlob.type || 'audio/wav');
+              setLoadingAudio(false);
+              return;
+            }
+            const errStatus = (apiErr as { status?: number })?.status;
+            const errCode = (apiErr as { code?: string })?.code;
+            if (errStatus === 404 || errCode === 'AUDIO_NOT_FOUND') {
+              setCanReloadAudio(false);
+              throw new Error(
+                isCustomUpload
+                  ? 'Attached custom audio file is not on the server or local cache. Re-attach it in Transcript to restore playback.'
+                  : 'Episode audio file is not on the server or local cache. Click "Re-synthesize Audio" or "Generate Studio AI Audio" in Transcript to regenerate it.'
+              );
+            }
+            setCanReloadAudio(true);
+            if (errStatus === 401) {
+              throw new Error('Your session expired while loading audio. Click "Reload Audio" or sign in again.');
+            }
+            throw new Error(
+              apiErr instanceof Error && apiErr.message
+                ? apiErr.message
+                : 'Unable to load audio stream from server. Click "Reload Audio" to try again.'
+            );
+          }
+        }
+
+        if (episode.audioUrl && !episode.audioUrl.startsWith('/api')) {
+          setResolvedAudioSrc(episode.audioUrl);
+        }
+      } catch (err) {
+        if (!active || controller.signal.aborted) return;
+        setResolvedAudioSrc(null);
+        setAudioError(err instanceof Error ? err.message : 'Unable to load audio stream.');
+      } finally {
+        if (active) setLoadingAudio(false);
+      }
+    };
+
+    void loadAudioSource();
+
+    return () => {
+      active = false;
+      controller.abort();
+      if (createdObjectUrl) {
+        URL.revokeObjectURL(createdObjectUrl);
+      }
+    };
+  }, [uid, episode.id, episode.audioUrl, episode.updatedAt, isRealAudio, reloadNonce]);
 
   // Connect Web Audio API AnalyserNode cleanly once per audio DOM element
   const ensureWebAudioAnalyser = () => {
     const audioEl = audioRef.current;
     if (!audioEl || connectedElRef.current === audioEl) return;
     try {
-      const Ctx = window.AudioContext || (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
+      const Ctx =
+        window.AudioContext ||
+        (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
       if (!Ctx) return;
-      const ctx = audioCtxRef.current && audioCtxRef.current.state !== 'closed' ? audioCtxRef.current : new Ctx();
+      const ctx =
+        audioCtxRef.current && audioCtxRef.current.state !== 'closed'
+          ? audioCtxRef.current
+          : new Ctx();
       let analyser = analyserRef.current;
       if (!analyser || audioCtxRef.current !== ctx) {
         analyser = ctx.createAnalyser();
@@ -100,12 +210,13 @@ export const AudioPlayerBar: React.FC<AudioPlayerBarProps> = ({
       audioCtxRef.current = ctx;
       analyserRef.current = analyser;
       connectedElRef.current = audioEl;
+      onAnalyserReady?.(() => analyserRef.current);
     } catch {
       // If Web Audio API is blocked, audio element still plays natively
     }
   };
 
-  // Handle seek requests from transcript or chapters (deferred safely when preload="none")
+  // Handle seek requests from transcript or chapters
   useEffect(() => {
     if (seekTargetSec === null) return;
     if (isRealAudio && audioRef.current) {
@@ -124,7 +235,7 @@ export const AudioPlayerBar: React.FC<AudioPlayerBarProps> = ({
   // Sync play/pause state with real <audio> element
   useEffect(() => {
     const audioEl = audioRef.current;
-    if (!isRealAudio || !audioEl) return;
+    if (!isRealAudio || !audioEl || !resolvedAudioSrc) return;
 
     audioEl.playbackRate = playbackRate;
     audioEl.volume = muted ? 0 : volume;
@@ -141,51 +252,14 @@ export const AudioPlayerBar: React.FC<AudioPlayerBarProps> = ({
     } else {
       audioEl.pause();
     }
-  }, [isPlaying, isRealAudio, playbackRate, volume, muted, episode.audioUrl]);
+  }, [isPlaying, isRealAudio, playbackRate, volume, muted, resolvedAudioSrc]);
 
-  // Browser Speech Synthesis fallback ONLY when episode.audioProvider === 'browser-fallback'
+  // Stop playback if an episode without real Gemini studio audio is selected
   useEffect(() => {
-    if (isRealAudio) return;
-    if (fallbackTimerRef.current) {
-      window.clearInterval(fallbackTimerRef.current);
-      fallbackTimerRef.current = null;
+    if (!isRealAudio && isPlaying) {
+      onPlayingChange(false);
     }
-    if (!isPlaying) {
-      if ('speechSynthesis' in window) window.speechSynthesis.cancel();
-      return;
-    }
-
-    const turns = episode.dialogue;
-    const startTurn =
-      turns.find((t) => currentTimeSec >= t.startTimeSec && currentTimeSec < t.endTimeSec) ||
-      turns[0];
-
-    if ('speechSynthesis' in window && startTurn) {
-      window.speechSynthesis.cancel();
-      const idxStart = Math.max(0, turns.indexOf(startTurn));
-      const speakFrom = (idx: number) => {
-        if (idx >= turns.length) {
-          onPlayingChange(false);
-          return;
-        }
-        const turn = turns[idx];
-        onTimeUpdate(turn.startTimeSec);
-        const utter = new SpeechSynthesisUtterance(turn.text);
-        utter.rate = playbackRate;
-        utter.pitch = turn.speaker === 'Riya' ? 1.12 : 0.92;
-        utter.volume = muted ? 0 : volume;
-        utter.onend = () => {
-          if (isPlaying) speakFrom(idx + 1);
-        };
-        window.speechSynthesis.speak(utter);
-      };
-      speakFrom(idxStart);
-    }
-
-    return () => {
-      if ('speechSynthesis' in window) window.speechSynthesis.cancel();
-    };
-  }, [isPlaying, isRealAudio, episode.id, playbackRate, muted, volume]);
+  }, [isRealAudio, isPlaying, onPlayingChange]);
 
   // Real Audio Waveform Canvas Visualizer driven by AnalyserNode
   useEffect(() => {
@@ -236,11 +310,12 @@ export const AudioPlayerBar: React.FC<AudioPlayerBarProps> = ({
   useEffect(() => {
     return () => {
       cancelAnimationFrame(rafRef.current);
+      onAnalyserReady?.(null);
       if (audioCtxRef.current && audioCtxRef.current.state !== 'closed') {
         audioCtxRef.current.close().catch(() => undefined);
       }
     };
-  }, []);
+  }, [onAnalyserReady]);
 
   const handlePrevChapter = () => {
     const chapters = episode.plan.chapters;
@@ -261,6 +336,46 @@ export const AudioPlayerBar: React.FC<AudioPlayerBarProps> = ({
     setPlaybackRate(SPEEDS[(idx + 1) % SPEEDS.length]);
   };
 
+  const inferDownloadExt = (mime: string): string => {
+    const clean = mime.split(';')[0].trim().toLowerCase();
+    if (clean === 'audio/mpeg' || clean === 'audio/mp3') return 'mp3';
+    if (clean === 'audio/mp4' || clean === 'audio/x-m4a' || clean === 'audio/m4a' || clean === 'audio/aac') return 'm4a';
+    if (clean === 'audio/flac' || clean === 'audio/x-flac') return 'flac';
+    if (clean === 'audio/webm') return 'webm';
+    if (clean === 'audio/ogg') return 'ogg';
+    return 'wav';
+  };
+
+  const handleDownloadAudio = async () => {
+    if (downloadingWav) return;
+    setDownloadingWav(true);
+    setAudioError(null);
+    const ext = inferDownloadExt(resolvedAudioMime);
+    const filename = `cozyland-${episode.id}.${ext}`;
+    try {
+      if (episode.audioUrl && episode.audioUrl.startsWith('/api')) {
+        try {
+          await apiDownloadWithAuth(episode.audioUrl, filename);
+          return;
+        } catch (err) {
+          if (!resolvedAudioSrc) throw err;
+        }
+      }
+      if (resolvedAudioSrc) {
+        const a = document.createElement('a');
+        a.href = resolvedAudioSrc;
+        a.download = filename;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+      }
+    } catch (err) {
+      setAudioError(err instanceof Error ? err.message : 'Unable to download episode audio.');
+    } finally {
+      setDownloadingWav(false);
+    }
+  };
+
   const speaker = activeTurn?.speaker || 'Riya';
   const totalSec = duration || episode.totalDurationSec || 1;
 
@@ -270,11 +385,12 @@ export const AudioPlayerBar: React.FC<AudioPlayerBarProps> = ({
       aria-label="Podcast audio player"
       className="sticky bottom-0 z-30 border-t border-[#E5DFF5] dark:border-white/10 bg-white/95 dark:bg-[#0D1020]/95 backdrop-blur-md px-4 py-2.5 shadow-lg"
     >
-      {isRealAudio && episode.audioUrl && (
+      {isRealAudio && resolvedAudioSrc && (
         <audio
           ref={audioRef}
-          src={episode.audioUrl}
-          preload="none"
+          src={resolvedAudioSrc}
+          crossOrigin="anonymous"
+          preload="metadata"
           onLoadedMetadata={(e) => {
             const d = e.currentTarget.duration;
             if (Number.isFinite(d) && d > 0) setDuration(d);
@@ -285,7 +401,7 @@ export const AudioPlayerBar: React.FC<AudioPlayerBarProps> = ({
           }}
           onTimeUpdate={(e) => onTimeUpdate(e.currentTarget.currentTime)}
           onEnded={() => onPlayingChange(false)}
-          onError={() => setAudioError('Unable to load episode WAV audio stream.')}
+          onError={() => setAudioError('Unable to play episode audio stream.')}
         />
       )}
 
@@ -320,14 +436,22 @@ export const AudioPlayerBar: React.FC<AudioPlayerBarProps> = ({
                 referrerPolicy="no-referrer"
                 className="w-4 h-4 rounded-full object-cover"
               />
-              <span className={speaker === 'Riya' ? 'text-[#BE185D] dark:text-[#F472B6] font-medium' : 'text-[#0E7490] dark:text-[#22D3EE] font-medium'}>
+              <span
+                className={
+                  speaker === 'Riya'
+                    ? 'text-[#BE185D] dark:text-[#F472B6] font-medium'
+                    : 'text-[#0E7490] dark:text-[#22D3EE] font-medium'
+                }
+              >
                 {speaker}
               </span>
               <span aria-hidden="true">·</span>
               <span className="truncate">
-                {episode.audioProvider === 'browser-fallback'
-                  ? 'Browser Speech Fallback'
-                  : episode.plan.language}
+                {isCustomUpload
+                  ? `${episode.plan.language} · Custom Audio`
+                  : isRealAudio
+                    ? episode.plan.language
+                    : `${episode.plan.language} · Audio not generated`}
               </span>
             </div>
           </div>
@@ -349,11 +473,17 @@ export const AudioPlayerBar: React.FC<AudioPlayerBarProps> = ({
             <button
               type="button"
               onClick={() => onPlayingChange(!isPlaying)}
-              disabled={episode.audioProvider === 'none'}
+              disabled={!isRealAudio || loadingAudio}
               className="w-10 h-10 rounded-full bg-gradient-to-r from-[#6D28D9] to-[#BE185D] text-white flex items-center justify-center shadow-md hover:opacity-95 disabled:opacity-40 transition-opacity"
               aria-label={isPlaying ? 'Pause episode' : 'Play episode'}
             >
-              {isPlaying ? <Pause className="w-4 h-4" /> : <Play className="w-4 h-4 ml-0.5" />}
+              {loadingAudio ? (
+                <Loader2 className="w-4 h-4 animate-spin" />
+              ) : isPlaying ? (
+                <Pause className="w-4 h-4" />
+              ) : (
+                <Play className="w-4 h-4 ml-0.5" />
+              )}
             </button>
 
             <button
@@ -394,11 +524,41 @@ export const AudioPlayerBar: React.FC<AudioPlayerBarProps> = ({
               {formatTime(duration)}
             </span>
           </div>
-          {audioError && <p className="text-[11px] text-rose-600 dark:text-rose-400 text-center">{audioError}</p>}
+          {audioError && (
+            <div className="flex flex-wrap items-center justify-center gap-2 text-center">
+              <p className="text-[11px] text-rose-600 dark:text-rose-400">{audioError}</p>
+              {canReloadAudio && (
+                <button
+                  type="button"
+                  disabled={loadingAudio}
+                  onClick={() => setReloadNonce((n) => n + 1)}
+                  className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md text-[11px] font-semibold border border-[#E5DFF5] dark:border-white/20 text-[#5B21B6] dark:text-[#C4B5FD] hover:border-[#8B5CF6] disabled:opacity-50 whitespace-nowrap"
+                >
+                  <RefreshCw className={`w-3 h-3 ${loadingAudio ? 'animate-spin' : ''}`} />
+                  Reload Audio
+                </button>
+              )}
+              {onRetryAudio && (
+                <button
+                  type="button"
+                  disabled={isRetryingAudio}
+                  onClick={() => onRetryAudio(episode)}
+                  className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md text-[11px] font-semibold bg-[#6D28D9] text-white hover:bg-[#5B21B6] disabled:opacity-50 whitespace-nowrap"
+                >
+                  {isRetryingAudio ? (
+                    <Loader2 className="w-3 h-3 animate-spin" />
+                  ) : (
+                    <RefreshCw className="w-3 h-3" />
+                  )}
+                  {isRetryingAudio ? 'Synthesizing...' : 'Re-synthesize Audio'}
+                </button>
+              )}
+            </div>
+          )}
         </div>
 
-        {/* Right: Speed, Volume, Download */}
-        <div className="hidden md:flex items-center gap-2 shrink-0">
+        {/* Right: Speed, Volume, Download (accessible across desktop and mobile without overflow) */}
+        <div className="flex flex-wrap items-center justify-center lg:justify-end gap-2 shrink-0">
           <button
             type="button"
             onClick={cycleSpeed}
@@ -431,16 +591,21 @@ export const AudioPlayerBar: React.FC<AudioPlayerBarProps> = ({
             className="w-20 h-1.5 accent-[#22D3EE] cursor-pointer"
           />
 
-          {isRealAudio && episode.audioUrl && (
-            <a
-              href={`${episode.audioUrl}?download=1`}
-              download={`cozyland-${episode.id}.wav`}
-              className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-medium border border-[#E5DFF5] dark:border-white/10 text-slate-700 dark:text-slate-200 hover:border-[#22D3EE] transition-colors whitespace-nowrap"
-              title="Download episode WAV audio"
+          {isRealAudio && (
+            <button
+              type="button"
+              onClick={handleDownloadAudio}
+              disabled={downloadingWav}
+              className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-medium border border-[#E5DFF5] dark:border-white/10 text-slate-700 dark:text-slate-200 hover:border-[#22D3EE] disabled:opacity-50 transition-colors whitespace-nowrap"
+              title="Download episode audio"
             >
-              <Download className="w-3.5 h-3.5 text-[#0E7490] dark:text-[#22D3EE]" />
-              WAV
-            </a>
+              {downloadingWav ? (
+                <Loader2 className="w-3.5 h-3.5 animate-spin text-[#0E7490] dark:text-[#22D3EE]" />
+              ) : (
+                <Download className="w-3.5 h-3.5 text-[#0E7490] dark:text-[#22D3EE]" />
+              )}
+              {isCustomUpload ? inferDownloadExt(resolvedAudioMime).toUpperCase() : 'WAV'}
+            </button>
           )}
         </div>
       </div>

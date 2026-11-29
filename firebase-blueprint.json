@@ -1,0 +1,318 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Private authenticated studio user profile isolated strictly to the account owner.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "minLength": 6,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "email": {
+          "type": "string",
+          "format": "email",
+          "maxLength": 254
+        },
+        "displayName": {
+          "type": "string",
+          "maxLength": 120
+        },
+        "photoURL": {
+          "type": "string",
+          "maxLength": 1024
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["uid", "createdAt", "updatedAt"]
+    },
+    "UserPreferences": {
+      "title": "UserPreferences",
+      "description": "Per-user studio theme, default music podcast preferences, and host voice defaults.",
+      "type": "object",
+      "properties": {
+        "ownerUid": {
+          "type": "string",
+          "minLength": 6,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "theme": {
+          "type": "string",
+          "enum": ["light", "dark"]
+        },
+        "defaultLanguage": {
+          "type": "string",
+          "maxLength": 40
+        },
+        "defaultDuration": {
+          "type": "string",
+          "enum": ["short", "medium", "long"]
+        },
+        "defaultStyle": {
+          "type": "string",
+          "maxLength": 60
+        },
+        "voiceConfig": {
+          "type": "object",
+          "description": "HostVoiceConfig map for Riya and Arjun"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["ownerUid", "theme", "defaultLanguage", "defaultDuration", "defaultStyle", "createdAt", "updatedAt"]
+    },
+    "Episode": {
+      "title": "Episode",
+      "description": "User-owned generated podcast episode metadata, chapters, transcript, cover artwork spec, and chat history.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "ownerUid": {
+          "type": "string",
+          "minLength": 6,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "topicInput": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 12000
+        },
+        "referenceUrl": {
+          "type": "string",
+          "maxLength": 2048
+        },
+        "title": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        },
+        "language": {
+          "type": "string",
+          "maxLength": 40
+        },
+        "duration": {
+          "type": "string",
+          "enum": ["short", "medium", "long"]
+        },
+        "audioProvider": {
+          "type": "string",
+          "enum": ["gemini-tts", "user-upload", "browser-fallback", "none"]
+        },
+        "audioUrl": {
+          "type": "string",
+          "maxLength": 1024
+        },
+        "totalDurationSec": {
+          "type": "number"
+        },
+        "plan": {
+          "type": "object"
+        },
+        "dialogue": {
+          "type": "array"
+        },
+        "conclusion": {
+          "type": "string",
+          "maxLength": 6000
+        },
+        "qcReport": {
+          "type": "object"
+        },
+        "scene3D": {
+          "type": "object",
+          "description": "Legacy optional field preserved only for older saved episodes."
+        },
+        "coverSpec": {
+          "type": "object"
+        },
+        "voiceConfig": {
+          "type": "object"
+        },
+        "chatHistory": {
+          "type": "array"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "ownerUid",
+        "topicInput",
+        "title",
+        "language",
+        "duration",
+        "audioProvider",
+        "totalDurationSec",
+        "plan",
+        "dialogue",
+        "conclusion",
+        "qcReport",
+        "coverSpec",
+        "voiceConfig",
+        "chatHistory",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "VoiceProfile": {
+      "title": "VoiceProfile",
+      "description": "User-owned saved or calibrated host voice preset.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "ownerUid": {
+          "type": "string",
+          "minLength": 6,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "assignedHost": {
+          "type": "string",
+          "enum": ["Riya", "Arjun"]
+        },
+        "config": {
+          "type": "object"
+        },
+        "isCustomCalibrated": {
+          "type": "boolean"
+        },
+        "calibrationSummary": {
+          "type": "string",
+          "maxLength": 600
+        },
+        "consentConfirmed": {
+          "type": "boolean"
+        },
+        "sampleDurationSec": {
+          "type": "number"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["id", "ownerUid", "name", "assignedHost", "config", "isCustomCalibrated", "createdAt", "updatedAt"]
+    },
+    "AudioLabItem": {
+      "title": "AudioLabItem",
+      "description": "User-owned Audio Voice Lab session metadata linking uploaded audio and generated speech/commentary served by the Express backend audio store and cached locally in IndexedDB.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "ownerUid": {
+          "type": "string",
+          "minLength": 6,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "fileName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        },
+        "mimeType": {
+          "type": "string",
+          "maxLength": 80
+        },
+        "classification": {
+          "type": "string",
+          "enum": ["speech", "music", "instrumental", "mixed", "other"]
+        },
+        "detectedLanguage": {
+          "type": "string",
+          "maxLength": 60
+        },
+        "transcript": {
+          "type": "string",
+          "maxLength": 20000
+        },
+        "translatedLanguage": {
+          "type": "string",
+          "maxLength": 40
+        },
+        "translatedText": {
+          "type": "string",
+          "maxLength": 20000
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["id", "ownerUid", "fileName", "mimeType", "classification", "detectedLanguage", "transcript", "createdAt", "updatedAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Private user account root document containing PII isolated strictly to ownerUid."
+    },
+    "/users/{userId}/preferences/{prefId}": {
+      "schema": { "$ref": "#/entities/UserPreferences" },
+      "description": "User studio preferences and host voice settings."
+    },
+    "/users/{userId}/episodes/{episodeId}": {
+      "schema": { "$ref": "#/entities/Episode" },
+      "description": "User-owned podcast episodes, synchronized transcripts, cover specs, and grounded Q&A history."
+    },
+    "/users/{userId}/voiceProfiles/{profileId}": {
+      "schema": { "$ref": "#/entities/VoiceProfile" },
+      "description": "User-owned saved host voice presets and authorized calibrated voice profiles."
+    },
+    "/users/{userId}/audioLabItems/{itemId}": {
+      "schema": { "$ref": "#/entities/AudioLabItem" },
+      "description": "User-owned Audio Voice Lab uploads, analysis results, translations, and synthesized output metadata."
+    }
+  }
+}

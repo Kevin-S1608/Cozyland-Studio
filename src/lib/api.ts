@@ -1,16 +1,41 @@
-import type { GenerationProgressEvent } from '../types/podcast';
+import type { GenerationProgressEvent, UserDailyUsageSummary } from '../types/podcast';
+
+type TokenProvider = ((forceRefresh?: boolean) => Promise<string | null>) | null;
+
+let tokenProvider: TokenProvider = null;
+
+export function setAuthTokenProvider(provider: TokenProvider): void {
+  tokenProvider = provider;
+}
+
+async function resolveBearerToken(forceRefresh = false): Promise<string | null> {
+  if (!tokenProvider) return null;
+  try {
+    return await tokenProvider(forceRefresh);
+  } catch {
+    return null;
+  }
+}
 
 export class ApiError extends Error {
   status: number;
   code: string;
   isHtmlResponse: boolean;
+  usage?: UserDailyUsageSummary;
 
-  constructor(message: string, status = 500, code = 'API_ERROR', isHtmlResponse = false) {
+  constructor(
+    message: string,
+    status = 500,
+    code = 'API_ERROR',
+    isHtmlResponse = false,
+    usage?: UserDailyUsageSummary
+  ) {
     super(message);
     this.name = 'ApiError';
     this.status = status;
     this.code = code;
     this.isHtmlResponse = isHtmlResponse;
+    this.usage = usage;
   }
 }
 
@@ -52,7 +77,11 @@ async function parseSafeJson<T>(response: Response): Promise<T> {
       (parsed && typeof parsed.error === 'string' && parsed.error) ||
       `Request failed with status HTTP ${response.status}.`;
     const errCode = (parsed && typeof parsed.code === 'string' && parsed.code) || 'HTTP_ERROR';
-    throw new ApiError(errMsg, response.status, errCode);
+    const usage =
+      parsed && parsed.usage && typeof parsed.usage === 'object'
+        ? (parsed.usage as UserDailyUsageSummary)
+        : undefined;
+    throw new ApiError(errMsg, response.status, errCode, false, usage);
   }
 
   return (parsed ?? {}) as T;
@@ -74,12 +103,32 @@ export async function apiJson<T>(
     if (!(fetchOpts.body instanceof FormData) && !headers.has('Content-Type')) {
       headers.set('Content-Type', 'application/json');
     }
+    const hasExplicitAuth = headers.has('Authorization');
+    if (!hasExplicitAuth) {
+      const token = await resolveBearerToken(false);
+      if (token) {
+        headers.set('Authorization', `Bearer ${token}`);
+      }
+    }
 
-    const response = await fetch(url, {
+    let response = await fetch(url, {
       ...fetchOpts,
       headers,
       signal: controller.signal,
     });
+
+    if (response.status === 401 && !hasExplicitAuth && tokenProvider) {
+      const refreshedToken = await resolveBearerToken(true);
+      if (refreshedToken) {
+        headers.set('Authorization', `Bearer ${refreshedToken}`);
+        response = await fetch(url, {
+          ...fetchOpts,
+          headers,
+          signal: controller.signal,
+        });
+      }
+    }
+
     return await parseSafeJson<T>(response);
   } catch (err) {
     if (err instanceof ApiError) throw err;
@@ -100,6 +149,76 @@ export async function apiJson<T>(
   }
 }
 
+export async function apiFetchBlob(
+  url: string,
+  signal?: AbortSignal
+): Promise<{ blob: Blob; objectUrl: string }> {
+  const headers = new Headers();
+  const isApiUrl = url.startsWith('/api');
+  if (isApiUrl) {
+    const token = await resolveBearerToken(false);
+    if (token) {
+      headers.set('Authorization', `Bearer ${token}`);
+    }
+  }
+
+  let response = await fetch(url, { headers, signal });
+  if (response.status === 401 && isApiUrl && tokenProvider) {
+    const refreshedToken = await resolveBearerToken(true);
+    if (refreshedToken) {
+      headers.set('Authorization', `Bearer ${refreshedToken}`);
+      response = await fetch(url, { headers, signal });
+    }
+  }
+
+  if (!response.ok) {
+    let message = `Failed to load audio stream (HTTP ${response.status}).`;
+    try {
+      const json = (await response.json()) as { error?: string };
+      if (json?.error) message = json.error;
+    } catch {
+      // Ignore
+    }
+    throw new ApiError(message, response.status, 'AUDIO_FETCH_ERROR');
+  }
+
+  const contentType = (response.headers.get('content-type') || '').toLowerCase();
+  if (contentType.includes('text/html') || contentType.includes('application/json')) {
+    throw new ApiError(
+      'Audio endpoint returned an unexpected document instead of an audio stream.',
+      502,
+      'INVALID_AUDIO_STREAM',
+      contentType.includes('text/html')
+    );
+  }
+
+  const blob = await response.blob();
+  if (blob.size < 45) {
+    throw new ApiError(
+      'Audio stream is empty or corrupted.',
+      502,
+      'EMPTY_AUDIO_STREAM'
+    );
+  }
+  const objectUrl = URL.createObjectURL(blob);
+  return { blob, objectUrl };
+}
+
+export async function apiDownloadWithAuth(url: string, filename: string): Promise<void> {
+  const downloadUrl = url.includes('?') ? `${url}&download=1` : `${url}?download=1`;
+  const { objectUrl } = await apiFetchBlob(downloadUrl);
+  try {
+    const a = document.createElement('a');
+    a.href = objectUrl;
+    a.download = filename;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+  } finally {
+    window.setTimeout(() => URL.revokeObjectURL(objectUrl), 1500);
+  }
+}
+
 export async function streamSse(
   url: string,
   body: unknown,
@@ -114,25 +233,52 @@ export async function streamSse(
   externalSignal?.addEventListener('abort', onExternalAbort, { once: true });
 
   try {
-    const response = await fetch(url, {
+    const headers: Record<string, string> = {
+      'Content-Type': 'application/json',
+      Accept: 'text/event-stream',
+    };
+    const token = await resolveBearerToken(false);
+    if (token) {
+      headers.Authorization = `Bearer ${token}`;
+    }
+
+    let response = await fetch(url, {
       method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        Accept: 'text/event-stream',
-      },
+      headers,
       body: JSON.stringify(body),
       signal: controller.signal,
     });
 
+    if (response.status === 401 && tokenProvider) {
+      const refreshed = await resolveBearerToken(true);
+      if (refreshed) {
+        headers.Authorization = `Bearer ${refreshed}`;
+        response = await fetch(url, {
+          method: 'POST',
+          headers,
+          body: JSON.stringify(body),
+          signal: controller.signal,
+        });
+      }
+    }
+
     const contentType = (response.headers.get('content-type') || '').toLowerCase();
     if (!response.ok || !contentType.includes('text/event-stream')) {
       await parseSafeJson(response);
-      throw new ApiError('Streaming endpoint did not return an event stream.', response.status, 'BAD_SSE_RESPONSE');
+      throw new ApiError(
+        'Streaming endpoint did not return an event stream.',
+        response.status,
+        'BAD_SSE_RESPONSE'
+      );
     }
 
     const reader = response.body?.getReader();
     if (!reader) {
-      throw new ApiError('Browser does not support streaming response bodies.', 500, 'STREAM_UNSUPPORTED');
+      throw new ApiError(
+        'Browser does not support streaming response bodies.',
+        500,
+        'STREAM_UNSUPPORTED'
+      );
     }
 
     const decoder = new TextDecoder();
@@ -169,11 +315,15 @@ export async function streamSse(
         }
         seenEventFingerprints.add(fingerprint);
 
+        let parsed: GenerationProgressEvent | null = null;
         try {
-          const parsed = JSON.parse(rawData) as GenerationProgressEvent;
-          onEvent(parsed);
+          parsed = JSON.parse(rawData) as GenerationProgressEvent;
         } catch {
           // Ignore malformed keepalive comments
+          continue;
+        }
+        if (parsed) {
+          onEvent(parsed);
         }
       }
     }

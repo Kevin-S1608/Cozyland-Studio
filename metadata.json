@@ -1,6 +1,6 @@
 {
   "name": "Cozyland Studio",
-  "description": "Cozyland Studio is an AI-powered creative space built with Google AI Studio. Create AI-generated podcasts, explore voice experiences, chat with episode content, and bring complex ideas to life through interactive 3D explainers.",
+  "description": "Cozyland Studio is an AI-powered creative space built with Google AI Studio. Create multilingual two-host AI podcasts, explore Audio Voice Lab experiences, generate custom episode cover art, and chat with synchronized episode transcripts.",
   "requestFramePermissions": [],
   "majorCapabilities": [
     "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"

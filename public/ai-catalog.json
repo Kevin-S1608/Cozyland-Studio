@@ -9,27 +9,27 @@
   "entries": [
     {
       "identifier": "urn:air:cozyland.ai.studio:podcast-studio:web",
-      "displayName": "Cozyland AI Podcast & 3D Explainer Studio",
+      "displayName": "Cozyland AI Podcast & Voice Studio",
       "type": "text/html",
       "url": "https://cozyland.ai.studio/",
-      "description": "Interactive studio that transforms any topic, question, or URL into a two-host conversational podcast in 14 languages with synchronized transcripts, cover art, and a Three.js 3D explainer.",
+      "description": "Interactive studio that transforms any topic, paragraph, or URL into a two-host conversational podcast in 15 languages with synchronized transcripts, cover art, and Audio Voice Lab.",
       "tags": [
         "podcast",
         "text-to-speech",
         "multilingual",
-        "3d-visualization",
+        "voice-studio",
         "education"
       ],
       "capabilities": [
         "PodcastGeneration",
         "MultilingualTTS",
-        "Interactive3DExplainer",
+        "AudioVoiceLab",
         "GroundedEpisodeChat",
         "VoiceCalibration"
       ],
       "representativeQueries": [
-        "Generate a two-host AI podcast from a single topic line",
-        "Explore a podcast topic as an interactive 3D concept graph"
+        "Generate a two-host AI podcast from a single topic line or article URL",
+        "Listen to a synchronized podcast transcript and ask grounded questions"
       ],
       "version": "1.0.0"
     },

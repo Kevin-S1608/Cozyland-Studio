@@ -1,0 +1,310 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global Safety Net (Default-Deny Catch-All)
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // Reusable Hardened Primitives
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerifiedUser() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isOwner(userId) {
+      return isVerifiedUser() && request.auth.uid == userId;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 2 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function parentUserExists(userId) {
+      return exists(/databases/$(database)/documents/users/$(userId)) &&
+        get(/databases/$(database)/documents/users/$(userId)).data.uid == request.auth.uid;
+    }
+
+    function isBoundedString(val, minLen, maxLen) {
+      return val is string && val.size() >= minLen && val.size() <= maxLen;
+    }
+
+    function isOptionalBoundedString(data, key, maxLen) {
+      return !(key in data) || (data[key] is string && data[key].size() <= maxLen);
+    }
+
+    function isBoundedList(val, maxItems) {
+      return val is list && val.size() <= maxItems;
+    }
+
+    function isValidUserProfile(data, userId) {
+      return data.keys().hasAll(['uid', 'createdAt', 'updatedAt']) &&
+        data.keys().hasOnly(['uid', 'email', 'displayName', 'photoURL', 'createdAt', 'updatedAt']) &&
+        data.uid == userId &&
+        data.uid == request.auth.uid &&
+        isValidId(data.uid) &&
+        isOptionalBoundedString(data, 'email', 254) &&
+        isOptionalBoundedString(data, 'displayName', 120) &&
+        isOptionalBoundedString(data, 'photoURL', 1024) &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidPreferences(data, userId) {
+      return data.keys().hasAll([
+          'ownerUid', 'theme', 'defaultLanguage', 'defaultDuration', 'defaultStyle', 'createdAt', 'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'ownerUid', 'theme', 'defaultLanguage', 'defaultDuration', 'defaultStyle', 'voiceConfig', 'createdAt', 'updatedAt'
+        ]) &&
+        data.ownerUid == userId &&
+        data.ownerUid == request.auth.uid &&
+        data.theme in ['light', 'dark'] &&
+        isBoundedString(data.defaultLanguage, 2, 40) &&
+        data.defaultDuration in ['short', 'medium', 'long'] &&
+        isBoundedString(data.defaultStyle, 2, 60) &&
+        (!('voiceConfig' in data) || data.voiceConfig is map) &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidEpisode(data, userId, episodeId) {
+      return data.keys().hasAll([
+          'id', 'ownerUid', 'topicInput', 'title', 'language', 'duration',
+          'audioProvider', 'totalDurationSec', 'plan', 'dialogue', 'conclusion',
+          'qcReport', 'coverSpec', 'voiceConfig', 'chatHistory',
+          'createdAt', 'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'id', 'ownerUid', 'topicInput', 'referenceUrl', 'title', 'language', 'duration',
+          'audioProvider', 'audioUrl', 'totalDurationSec',
+          'plan', 'dialogue', 'conclusion', 'qcReport', 'scene3D', 'coverSpec',
+          'voiceConfig', 'chatHistory', 'createdAt', 'updatedAt'
+        ]) &&
+        data.id == episodeId &&
+        isValidId(data.id) &&
+        data.ownerUid == userId &&
+        data.ownerUid == request.auth.uid &&
+        isBoundedString(data.topicInput, 1, 12000) &&
+        isOptionalBoundedString(data, 'referenceUrl', 2048) &&
+        isBoundedString(data.title, 1, 200) &&
+        isBoundedString(data.language, 2, 40) &&
+        data.duration in ['short', 'medium', 'long'] &&
+        data.audioProvider in ['gemini-tts', 'user-upload', 'browser-fallback', 'none'] &&
+        isOptionalBoundedString(data, 'audioUrl', 1024) &&
+        data.totalDurationSec is number &&
+        data.totalDurationSec >= 0 &&
+        data.totalDurationSec <= 7200 &&
+        data.plan is map &&
+        isBoundedList(data.dialogue, 80) &&
+        (data.dialogue.size() == 0 || data.dialogue[0] is map) &&
+        isBoundedString(data.conclusion, 0, 6000) &&
+        data.qcReport is map &&
+        (!('scene3D' in data) || data.scene3D is map) &&
+        data.coverSpec is map &&
+        data.voiceConfig is map &&
+        isBoundedList(data.chatHistory, 80) &&
+        (data.chatHistory.size() == 0 || data.chatHistory[0] is map) &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidVoiceProfile(data, userId, profileId) {
+      return data.keys().hasAll([
+          'id', 'ownerUid', 'name', 'assignedHost', 'config', 'isCustomCalibrated', 'createdAt', 'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'id', 'ownerUid', 'name', 'assignedHost', 'config', 'isCustomCalibrated',
+          'calibrationSummary', 'consentConfirmed', 'sampleDurationSec', 'createdAt', 'updatedAt'
+        ]) &&
+        data.id == profileId &&
+        isValidId(data.id) &&
+        data.ownerUid == userId &&
+        data.ownerUid == request.auth.uid &&
+        isBoundedString(data.name, 1, 80) &&
+        data.assignedHost in ['Riya', 'Arjun'] &&
+        data.config is map &&
+        data.isCustomCalibrated is bool &&
+        isOptionalBoundedString(data, 'calibrationSummary', 600) &&
+        (!('consentConfirmed' in data) || data.consentConfirmed is bool) &&
+        (!('sampleDurationSec' in data) || (data.sampleDurationSec is number && data.sampleDurationSec >= 0 && data.sampleDurationSec <= 600)) &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidAudioLabItem(data, userId, itemId) {
+      return data.keys().hasAll([
+          'id', 'ownerUid', 'fileName', 'mimeType', 'classification',
+          'detectedLanguage', 'transcript', 'createdAt', 'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'id', 'ownerUid', 'fileName', 'mimeType', 'classification',
+          'detectedLanguage', 'transcript', 'translatedLanguage', 'translatedText',
+          'createdAt', 'updatedAt'
+        ]) &&
+        data.id == itemId &&
+        isValidId(data.id) &&
+        data.ownerUid == userId &&
+        data.ownerUid == request.auth.uid &&
+        isBoundedString(data.fileName, 1, 200) &&
+        isBoundedString(data.mimeType, 3, 80) &&
+        data.classification in ['speech', 'music', 'instrumental', 'mixed', 'other'] &&
+        isBoundedString(data.detectedLanguage, 1, 60) &&
+        isBoundedString(data.transcript, 0, 20000) &&
+        isOptionalBoundedString(data, 'translatedLanguage', 40) &&
+        isOptionalBoundedString(data, 'translatedText', 20000) &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    // Strict PII-isolated User Root
+    match /users/{userId} {
+      allow get: if isValidId(userId) && isOwner(userId);
+      allow list: if false;
+
+      allow create: if isValidId(userId) &&
+        isOwner(userId) &&
+        isValidUserProfile(incoming(), userId) &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time;
+
+      allow update: if isValidId(userId) &&
+        isOwner(userId) &&
+        isValidUserProfile(incoming(), userId) &&
+        incoming().uid == existing().uid &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time &&
+        incoming().diff(existing()).affectedKeys().hasOnly(['email', 'displayName', 'photoURL', 'updatedAt']);
+
+      allow delete: if false;
+
+      // User Studio Preferences Subcollection
+      match /preferences/{prefId} {
+        allow get: if isValidId(userId) && isValidId(prefId) && isOwner(userId) && parentUserExists(userId);
+        allow list: if isOwner(userId) && resource.data.ownerUid == request.auth.uid;
+
+        allow create: if isValidId(userId) &&
+          isValidId(prefId) &&
+          isOwner(userId) &&
+          isValidPreferences(incoming(), userId) &&
+          parentUserExists(userId) &&
+          incoming().createdAt == request.time &&
+          incoming().updatedAt == request.time;
+
+        allow update: if isValidId(userId) &&
+          isValidId(prefId) &&
+          isOwner(userId) &&
+          isValidPreferences(incoming(), userId) &&
+          parentUserExists(userId) &&
+          incoming().ownerUid == existing().ownerUid &&
+          incoming().createdAt == existing().createdAt &&
+          incoming().updatedAt == request.time &&
+          incoming().diff(existing()).affectedKeys().hasOnly([
+            'theme', 'defaultLanguage', 'defaultDuration', 'defaultStyle', 'voiceConfig', 'updatedAt'
+          ]);
+
+        allow delete: if isValidId(userId) && isValidId(prefId) && isOwner(userId) && parentUserExists(userId);
+      }
+
+      // User Episodes Subcollection
+      match /episodes/{episodeId} {
+        allow get: if isValidId(userId) && isValidId(episodeId) && isOwner(userId) && parentUserExists(userId);
+        allow list: if isOwner(userId) && resource.data.ownerUid == request.auth.uid;
+
+        allow create: if isValidId(userId) &&
+          isValidId(episodeId) &&
+          isOwner(userId) &&
+          isValidEpisode(incoming(), userId, episodeId) &&
+          parentUserExists(userId) &&
+          incoming().createdAt == request.time &&
+          incoming().updatedAt == request.time;
+
+        allow update: if isValidId(userId) &&
+          isValidId(episodeId) &&
+          isOwner(userId) &&
+          isValidEpisode(incoming(), userId, episodeId) &&
+          parentUserExists(userId) &&
+          incoming().id == existing().id &&
+          incoming().ownerUid == existing().ownerUid &&
+          incoming().createdAt == existing().createdAt &&
+          incoming().updatedAt == request.time && (
+            incoming().diff(existing()).affectedKeys().hasOnly(['title', 'coverSpec', 'updatedAt']) ||
+            incoming().diff(existing()).affectedKeys().hasOnly(['chatHistory', 'updatedAt']) ||
+            incoming().diff(existing()).affectedKeys().hasOnly([
+              'audioProvider', 'audioUrl', 'totalDurationSec', 'dialogue', 'plan', 'voiceConfig', 'updatedAt'
+            ])
+          );
+
+        allow delete: if isValidId(userId) && isValidId(episodeId) && isOwner(userId) && parentUserExists(userId);
+      }
+
+      // User Voice Profiles Subcollection
+      match /voiceProfiles/{profileId} {
+        allow get: if isValidId(userId) && isValidId(profileId) && isOwner(userId) && parentUserExists(userId);
+        allow list: if isOwner(userId) && resource.data.ownerUid == request.auth.uid;
+
+        allow create: if isValidId(userId) &&
+          isValidId(profileId) &&
+          isOwner(userId) &&
+          isValidVoiceProfile(incoming(), userId, profileId) &&
+          parentUserExists(userId) &&
+          incoming().createdAt == request.time &&
+          incoming().updatedAt == request.time;
+
+        allow update: if isValidId(userId) &&
+          isValidId(profileId) &&
+          isOwner(userId) &&
+          isValidVoiceProfile(incoming(), userId, profileId) &&
+          parentUserExists(userId) &&
+          incoming().id == existing().id &&
+          incoming().ownerUid == existing().ownerUid &&
+          incoming().createdAt == existing().createdAt &&
+          incoming().updatedAt == request.time &&
+          incoming().diff(existing()).affectedKeys().hasOnly(['name', 'assignedHost', 'config', 'calibrationSummary', 'updatedAt']);
+
+        allow delete: if isValidId(userId) && isValidId(profileId) && isOwner(userId) && parentUserExists(userId);
+      }
+
+      // User Audio Voice Lab Subcollection
+      match /audioLabItems/{itemId} {
+        allow get: if isValidId(userId) && isValidId(itemId) && isOwner(userId) && parentUserExists(userId);
+        allow list: if isOwner(userId) && resource.data.ownerUid == request.auth.uid;
+
+        allow create: if isValidId(userId) &&
+          isValidId(itemId) &&
+          isOwner(userId) &&
+          isValidAudioLabItem(incoming(), userId, itemId) &&
+          parentUserExists(userId) &&
+          incoming().createdAt == request.time &&
+          incoming().updatedAt == request.time;
+
+        allow update: if isValidId(userId) &&
+          isValidId(itemId) &&
+          isOwner(userId) &&
+          isValidAudioLabItem(incoming(), userId, itemId) &&
+          parentUserExists(userId) &&
+          incoming().id == existing().id &&
+          incoming().ownerUid == existing().ownerUid &&
+          incoming().createdAt == existing().createdAt &&
+          incoming().updatedAt == request.time &&
+          incoming().diff(existing()).affectedKeys().hasOnly([
+            'classification', 'detectedLanguage', 'transcript', 'translatedLanguage', 'translatedText', 'updatedAt'
+          ]);
+
+        allow delete: if isValidId(userId) && isValidId(itemId) && isOwner(userId) && parentUserExists(userId);
+      }
+    }
+  }
+}

@@ -4,16 +4,18 @@ import {
   BookOpen,
   CheckCircle2,
   ExternalLink,
+  Loader2,
   MessageSquare,
   Pause,
   Play,
   RefreshCw,
   Send,
-  Sparkles,
+  Upload,
 } from 'lucide-react';
 import { apiJson } from '../lib/api';
-import type { ChatMessage, CoverArtSpec, Episode } from '../types/podcast';
+import type { ChatMessage, CoverArtSpec, Episode, UserDailyUsageSummary } from '../types/podcast';
 import { formatTime, safeExternalUrl } from '../lib/format';
+import { findActiveTurnAtTime } from '../lib/voiceDefaults';
 import { CoverArtwork } from './CoverArtwork';
 import RIYA_AVATAR from '../assets/images/host_riya_avatar_160.webp';
 import ARJUN_AVATAR from '../assets/images/host_arjun_avatar_160.webp';
@@ -26,8 +28,11 @@ interface TranscriptChatViewProps {
   onPlayingChange: (playing: boolean) => void;
   onEpisodeUpdate: (ep: Episode) => void;
   onRetryAudio: (ep: Episode) => void;
+  onUploadAudio?: (ep: Episode, file: File, durationSec: number) => Promise<void>;
   isRetryingAudio: boolean;
-  onOpen3D: () => void;
+  audioRetryStatus?: string;
+  audioRetryError?: string | null;
+  usageSummary?: UserDailyUsageSummary | null;
 }
 
 const SUGGESTED_QUESTIONS = [
@@ -45,20 +50,32 @@ export const TranscriptChatView: React.FC<TranscriptChatViewProps> = ({
   onPlayingChange,
   onEpisodeUpdate,
   onRetryAudio,
+  onUploadAudio,
   isRetryingAudio,
-  onOpen3D,
+  audioRetryStatus,
+  audioRetryError,
+  usageSummary,
 }) => {
   const [autoScroll, setAutoScroll] = useState<boolean>(true);
   const [question, setQuestion] = useState<string>('');
   const [chatLoading, setChatLoading] = useState<boolean>(false);
   const [chatError, setChatError] = useState<string | null>(null);
+  const [uploadingCustomAudio, setUploadingCustomAudio] = useState<boolean>(false);
+  const [customAudioError, setCustomAudioError] = useState<string | null>(null);
   const activeLineRef = useRef<HTMLDivElement | null>(null);
 
+  const isPlayableAudio =
+    (episode.audioProvider === 'gemini-tts' || episode.audioProvider === 'user-upload') &&
+    Boolean(episode.audioUrl);
+  const hasFreeRetrySlot = Boolean(usageSummary?.failedAudioEpisodeIds?.includes(episode.id));
+  const audioLimitBlocked =
+    Boolean(usageSummary) &&
+    usageSummary!.audio.remaining <= 0 &&
+    !hasFreeRetrySlot &&
+    !isPlayableAudio;
+
   const activeTurnId = useMemo(() => {
-    const match = episode.dialogue.find(
-      (t) => currentTimeSec >= t.startTimeSec && currentTimeSec <= t.endTimeSec + 0.2
-    );
-    return match?.id || episode.dialogue[0]?.id;
+    return findActiveTurnAtTime(episode.dialogue, currentTimeSec)?.id;
   }, [episode.dialogue, currentTimeSec]);
 
   useEffect(() => {
@@ -76,6 +93,41 @@ export const TranscriptChatView: React.FC<TranscriptChatViewProps> = ({
       onEpisodeUpdate(res.episode);
     } catch {
       onEpisodeUpdate({ ...episode, coverSpec, coverImageDataUrl });
+    }
+  };
+
+  const handleAttachCustomAudioFile = async (file: File) => {
+    if (!onUploadAudio || uploadingCustomAudio) return;
+    setCustomAudioError(null);
+    const ext = file.name.split('.').pop()?.toLowerCase() || '';
+    if (!['wav', 'mp3', 'm4a', 'flac', 'webm', 'ogg'].includes(ext)) {
+      setCustomAudioError('Unsupported format. Please choose WAV, MP3, M4A, FLAC, WEBM, or OGG.');
+      return;
+    }
+    if (file.size > 15 * 1024 * 1024) {
+      setCustomAudioError('Audio file exceeds the 15 MB studio upload limit.');
+      return;
+    }
+
+    setUploadingCustomAudio(true);
+    try {
+      const probeUrl = URL.createObjectURL(file);
+      const durationSec = await new Promise<number>((resolve) => {
+        const probe = new Audio(probeUrl);
+        probe.onloadedmetadata = () => {
+          URL.revokeObjectURL(probeUrl);
+          resolve(Number.isFinite(probe.duration) ? Number(probe.duration.toFixed(2)) : 0);
+        };
+        probe.onerror = () => {
+          URL.revokeObjectURL(probeUrl);
+          resolve(0);
+        };
+      });
+      await onUploadAudio(episode, file, durationSec);
+    } catch (err) {
+      setCustomAudioError(err instanceof Error ? err.message : 'Unable to attach custom audio file.');
+    } finally {
+      setUploadingCustomAudio(false);
     }
   };
 
@@ -158,31 +210,52 @@ export const TranscriptChatView: React.FC<TranscriptChatViewProps> = ({
               <button
                 type="button"
                 onClick={() => onPlayingChange(!isPlaying)}
-                disabled={episode.audioProvider === 'none'}
+                disabled={!isPlayableAudio}
                 className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl text-sm font-semibold bg-gradient-to-r from-[#6D28D9] to-[#BE185D] text-white shadow-sm hover:opacity-95 disabled:opacity-40 transition-opacity whitespace-nowrap"
               >
                 {isPlaying ? <Pause className="w-4 h-4" /> : <Play className="w-4 h-4" />}
                 {isPlaying ? 'Pause Episode' : 'Play Episode'}
               </button>
 
-              <button
-                type="button"
-                onClick={onOpen3D}
-                className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-medium border border-[#E2DAF5] dark:border-white/15 bg-[#F8F7FC] dark:bg-white/5 text-[#18122B] dark:text-white hover:border-[#22D3EE] transition-colors whitespace-nowrap"
-              >
-                <Sparkles className="w-4 h-4 text-[#0E7490] dark:text-[#22D3EE]" />
-                Explore 3D Model
-              </button>
+              {onUploadAudio && (
+                <label className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-medium border border-[#22D3EE]/50 bg-[#22D3EE]/10 text-[#0E7490] dark:text-[#22D3EE] hover:bg-[#22D3EE]/20 cursor-pointer transition-colors whitespace-nowrap">
+                  {uploadingCustomAudio ? (
+                    <Loader2 className="w-4 h-4 animate-spin" />
+                  ) : (
+                    <Upload className="w-4 h-4" />
+                  )}
+                  {uploadingCustomAudio
+                    ? 'Attaching Audio...'
+                    : episode.audioProvider === 'user-upload'
+                      ? 'Replace Custom Audio'
+                      : 'Attach Custom Audio'}
+                  <input
+                    type="file"
+                    accept=".wav,.mp3,.m4a,.flac,.webm,.ogg,audio/*"
+                    disabled={uploadingCustomAudio || isRetryingAudio}
+                    onChange={(e) => {
+                      const file = e.target.files?.[0];
+                      if (file) void handleAttachCustomAudioFile(file);
+                      e.target.value = '';
+                    }}
+                    className="sr-only"
+                  />
+                </label>
+              )}
 
-              {episode.audioProvider !== 'gemini-tts' && (
+              {(episode.audioProvider !== 'gemini-tts' || Boolean(audioRetryError)) && (
                 <button
                   type="button"
                   onClick={() => onRetryAudio(episode)}
-                  disabled={isRetryingAudio}
-                  className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-medium border border-[#FB923C]/50 bg-[#FB923C]/10 text-[#9A3412] dark:text-[#FDBA74] hover:bg-[#FB923C]/20 transition-colors whitespace-nowrap"
+                  disabled={isRetryingAudio || audioLimitBlocked}
+                  className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-medium border border-[#FB923C]/50 bg-[#FB923C]/10 text-[#9A3412] dark:text-[#FDBA74] hover:bg-[#FB923C]/20 disabled:opacity-45 transition-colors whitespace-nowrap"
                 >
                   <RefreshCw className={`w-4 h-4 ${isRetryingAudio ? 'animate-spin' : ''}`} />
-                  {isRetryingAudio ? 'Synthesizing Studio Audio...' : 'Generate Studio AI Audio'}
+                  {isRetryingAudio
+                    ? 'Synthesizing Studio Audio...'
+                    : audioRetryError || hasFreeRetrySlot
+                      ? 'Retry Studio Audio'
+                      : 'Generate Studio AI Audio'}
                 </button>
               )}
             </div>
@@ -197,9 +270,33 @@ export const TranscriptChatView: React.FC<TranscriptChatViewProps> = ({
                 )}
                 <span>{episode.qcReport.languageNaturalnessNote}</span>
               </span>
-              {episode.audioProvider === 'browser-fallback' && (
-                <span className="text-amber-700 dark:text-amber-300 font-medium">
-                  Using Browser Speech Synthesis Fallback — click "Generate Studio AI Audio" to synthesize Gemini WAV audio.
+              {customAudioError && (
+                <span className="text-rose-700 dark:text-rose-300 font-medium">
+                  Upload error: {customAudioError}
+                </span>
+              )}
+              {isRetryingAudio && audioRetryStatus && (
+                <span className="text-[#6D28D9] dark:text-[#C4B5FD] font-medium">
+                  {audioRetryStatus}
+                </span>
+              )}
+              {audioRetryError && (
+                <span className="text-rose-700 dark:text-rose-300 font-medium">
+                  Audio error: {audioRetryError}
+                </span>
+              )}
+              {!isRetryingAudio && !audioRetryError && episode.audioProvider === 'user-upload' && (
+                <span className="text-[#0E7490] dark:text-[#22D3EE] font-medium">
+                  Custom uploaded audio attached — playing your original recording directly without AI synthesis.
+                </span>
+              )}
+              {!isRetryingAudio && !audioRetryError && !isPlayableAudio && (
+                <span className={audioLimitBlocked ? 'text-amber-700 dark:text-amber-300 font-medium' : 'text-rose-700 dark:text-rose-300 font-medium'}>
+                  {audioLimitBlocked
+                    ? 'Daily AI audio generation limit reached (resets at 00:00 UTC). You can still attach your own custom audio file above without using AI quota.'
+                    : hasFreeRetrySlot
+                    ? 'Previous audio synthesis did not finish — click "Retry Studio Audio" to resume without using an extra daily audio slot.'
+                    : 'Studio host audio is not synthesized yet — click "Attach Custom Audio" to use your own recording, or "Generate Studio AI Audio" to synthesize Riya and Arjun voices.'}
                 </span>
               )}
             </div>
