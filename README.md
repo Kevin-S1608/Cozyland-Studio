@@ -1,164 +1,197 @@
 <div align="center">
 
-<img src="docs/cozyland-paradise-banner.svg" width="100%" alt="Cozyland — a peaceful paradise to pause, breathe, create and be free" />
+<img src="assets/cozyland-paradise.webp" width="100%" alt="Cozyland Studio — a peaceful AI podcast paradise among clouds, castles and a warm listening lounge" />
 
 <br/>
 
-### 🎙️ Your personal AI-powered music podcast studio
+# ☁️ Welcome to Cozyland
 
-**One topic. Two hosts. A podcast worth pressing play on.**
+### Your little paradise in a busy world. 💜
 
-Explore music, instruments, artists, traditions, theory, and acoustics through lively AI-generated conversations with **Riya & Arjun**.
+**Pause. Breathe. Be free.**
+
+A peaceful digital escape where music, stories and meaningful conversations come together. Create an AI-powered podcast, settle into the moment, and let Riya & Arjun take you on a journey worth listening to.
 
 <br/>
 
-<a href="https://cozyland.ai.studio/"><img src="https://img.shields.io/badge/🚀%20LAUNCH%20COZYLAND-426C70?style=for-the-badge&labelColor=101827" alt="Launch Cozyland"/></a>
-<a href="https://github.com/Kevin-S1608/Cozyland-Studio"><img src="https://img.shields.io/badge/💻%20SOURCE%20CODE-253B52?style=for-the-badge&labelColor=101827" alt="Source code"/></a>
+<a href="https://cozyland.ai.studio/"><img src="https://img.shields.io/badge/🌸%20ENTER%20COZYLAND-9B79C8?style=for-the-badge&labelColor=29204C" alt="Enter Cozyland"/></a>
+<a href="https://github.com/Kevin-S1608/Cozyland-Studio"><img src="https://img.shields.io/badge/💻%20EXPLORE%20THE%20CODE-514477?style=for-the-badge&labelColor=29204C" alt="Explore source code"/></a>
 
 <br/><br/>
 
-<img src="https://img.shields.io/badge/BUILT%20WITH-Google%20Gemini-8AB7A0?style=flat-square&logo=googlegemini&logoColor=white" alt="Google Gemini"/>
-<img src="https://img.shields.io/badge/FRONTEND-React%20%2B%20TypeScript-3178C6?style=flat-square&logo=typescript&logoColor=white" alt="React and TypeScript"/>
-<img src="https://img.shields.io/badge/BACKEND-Node.js%20%2B%20Express-43853D?style=flat-square&logo=nodedotjs&logoColor=white" alt="Node and Express"/>
-<img src="https://img.shields.io/badge/DATABASE-Firebase-FFCA28?style=flat-square&logo=firebase&logoColor=222" alt="Firebase"/>
+<img src="https://img.shields.io/badge/✨%20AI-Google%20Gemini-9B83D5?style=flat-square" alt="Google Gemini"/>
+<img src="https://img.shields.io/badge/🖥️%20Frontend-React%20%2B%20TypeScript-6C9FCB?style=flat-square" alt="React and TypeScript"/>
+<img src="https://img.shields.io/badge/⚙️%20Backend-Node.js%20%2B%20Express-6B9B82?style=flat-square" alt="Node and Express"/>
+<img src="https://img.shields.io/badge/☁️%20Cloud-Firebase-F0B86E?style=flat-square" alt="Firebase"/>
+
+<br/><br/>
+
+*Not just another podcast tool. A softer corner of the internet.*
 
 </div>
 
 ---
 
-## 🌿 Welcome to Cozyland
+<div align="center">
 
-Cozyland is an AI-powered **two-host music podcast generator** built with Google AI Studio and the Gemini ecosystem. Give it a music-related topic or reference, shape the episode to your taste, and create a conversation hosted by Riya and Arjun.
+## 🌷 A world made for slowing down
 
-But Cozyland is more than a script generator. It brings together AI-written dialogue, synthesized host audio, a synchronized transcript, episode chapters, cover artwork, and follow-up Q&A in one creative workspace.
+*The world can be loud. Your little corner doesn't have to be.*
 
-> 🎧 **The idea is simple:** make discovering music feel less like reading a textbook and more like listening to an engaging conversation.
+</div>
 
-## ✨ The experience at a glance
+Cozyland Studio is an AI-powered **music podcast creation experience** built with Google AI Studio and the Gemini ecosystem. Bring a music-related topic or reference, choose how you want your episode to feel, and create a lively conversation between two hosts — **Riya & Arjun**.
+
+From the first idea to the final listen, Cozyland brings together AI-generated dialogue, synthesized host audio, synchronized transcripts, episode chapters, cover artwork and follow-up questions in one creative space.
+
+Whether you're curious about an instrument, an artist, a musical tradition or the science behind sound, there's always something new to discover here. 🎧
+
+> 💜 **The Cozyland promise:** Make room for curiosity. Find a conversation. Take a breath. Enjoy the moment.
+
+## ✨ Little things that make Cozyland special
 
 <table>
 <tr>
 <td width="50%" valign="top">
 
-### 🎙️ Two-host conversations
-Generate natural, back-and-forth podcast dialogue featuring Riya and Arjun.
+### 🎙️ Two voices, one conversation
+Meet **Riya & Arjun** — AI podcast hosts who bring topics to life through engaging, back-and-forth dialogue.
 
-### 🌍 Multilingual creation
-Create episodes in **15 language options**, including English, Tamil, Hindi, Tanglish, Hinglish, Telugu, Malayalam, and more.
+### 🌍 A language that feels like home
+Create episodes with **15 language options**, including English, Tamil, Hindi, Tanglish, Hinglish, Telugu, Malayalam and more.
 
-### 🎚️ Make it yours
-Choose an episode duration and conversation style to shape the listening experience.
+### 🎚️ Your episode, your mood
+Choose the episode duration and conversation style to shape the listening experience.
+
+### 🎨 A cover for every creation
+Generate and update artwork to give each episode its own identity.
 
 </td>
 <td width="50%" valign="top">
 
-### 🔊 AI-generated audio
-Turn the generated conversation into host speech and listen with the built-in player.
+### 🔊 Listen, don't just read
+Turn generated conversations into host audio and enjoy them with the built-in player.
 
-### 📝 Synchronized transcript
-Follow the dialogue as it plays and jump to a specific turn.
+### 📝 Follow every moment
+Read the synchronized transcript and jump directly to a particular turn.
 
-### 🧠 Keep exploring
-Navigate episode chapters and ask follow-up questions about the discussion.
+### 🧠 Let curiosity continue
+Explore episode chapters and ask follow-up questions about the conversation.
+
+### 🎛️ Find your sound
+Use Voice Studio to preview host voices, tune voice settings and manage saved presets.
 
 </td>
 </tr>
 <tr>
 <td width="50%" valign="top">
 
-### 🎨 Episode artwork
-Generate and update cover artwork for each episode.
-
-### 🎛️ Voice Studio
-Preview host voices, tune voice settings, and manage saved presets.
+### 📚 Your personal episode corner
+Revisit saved episode information and manage your creations in the library.
 
 </td>
 <td width="50%" valign="top">
 
-### 📚 Your episode library
-Revisit saved episode information and manage your creations.
-
-### 🎧 Audio Voice Lab
-Access supported audio transcription, translation, analysis, and voice workflows.
+### 🎧 More room to explore
+Audio Voice Lab provides supported audio transcription, translation, analysis and voice workflows.
 
 </td>
 </tr>
 </table>
 
-## 🪄 From a thought to a podcast
-
-```mermaid
-flowchart TD
-    A["💡 Choose a music topic"] --> B["🌍 Customize language & style"]
-    B --> C["🤖 Gemini creates the conversation"]
-    C --> D["🎙️ Riya & Arjun's dialogue"]
-    D --> E["🔊 Generate host audio"]
-    E --> F["🎧 Listen & follow the transcript"]
-    F --> G["🧠 Explore chapters & ask questions"]
-    G --> H["📚 Save it to your library"]
-```
-
-## 🎨 Inside the studio
-
-| Workspace | What you can do |
-|---|---|
-| 🏡 **Studio** | Create a new music podcast and explore recent episodes |
-| 📝 **Transcript** | Follow dialogue, navigate chapters, and ask questions |
-| 🎛️ **Voice Studio** | Configure host voices and manage voice presets |
-| 🎧 **Audio Voice Lab** | Use supported audio and voice workflows |
-| 📚 **Library** | Revisit saved episode information |
-| ⚙️ **Settings** | Manage preferences and view usage information |
-
-Cozyland supports both **light and dark themes**. Sign-in and saved workspace features are powered by Firebase.
-
-## 🧰 Technology stack
+## 🪄 From a little idea to a listening moment
 
 <div align="center">
 
-| Layer | Tools & technologies |
-|:---|:---|
-| 🖥️ Frontend | React 19 · TypeScript · Vite |
-| 🧠 AI platform | Google AI Studio · Google Gemini API · `@google/genai` |
-| 🔊 Audio | Gemini text-to-speech · Browser Audio APIs |
-| 🎨 UI | Tailwind CSS · Motion · Lucide React |
-| ⚙️ Backend | Node.js · Express · TypeScript |
-| 🔐 Auth & data | Firebase Authentication · Cloud Firestore |
-| 🧩 Validation & uploads | Zod · Multer |
-| 🛠️ Development | Bun · TSX |
+```mermaid
+flowchart TD
+    A["💡 Bring a music topic"] --> B["🌸 Choose language, duration & style"]
+    B --> C["✨ Gemini creates the conversation"]
+    C --> D["🎙️ Riya & Arjun come to life"]
+    D --> E["🔊 Generate host audio"]
+    E --> F["🎧 Listen with the transcript"]
+    F --> G["🧠 Explore chapters & ask questions"]
+    G --> H["📚 Keep it in your library"]
+    style A fill:#F3E7FF,stroke:#A88ACB,color:#38264F
+    style B fill:#FCE7F1,stroke:#D99DBB,color:#542B48
+    style C fill:#E9E6FF,stroke:#9B91D0,color:#30285A
+    style D fill:#E1F3EF,stroke:#8ABBAA,color:#23483F
+    style E fill:#FFF0DD,stroke:#D6AE79,color:#57412A
+    style F fill:#E4F0FF,stroke:#91B4D8,color:#29445F
+    style G fill:#F3E7FF,stroke:#A88ACB,color:#38264F
+    style H fill:#FCE7F1,stroke:#D99DBB,color:#542B48
+```
 
 </div>
 
-## 🗂️ Project structure
+## 🏡 Take a look around the studio
+
+| Cozyland space | Your little corner for... |
+|:---|:---|
+| 🏡 **Studio** | Creating a new music podcast and exploring recent episodes |
+| 📝 **Transcript** | Following dialogue, navigating chapters and asking questions |
+| 🎛️ **Voice Studio** | Previewing host voices and managing voice presets |
+| 🎧 **Audio Voice Lab** | Supported audio and voice workflows |
+| 📚 **Library** | Revisiting saved episode information |
+| ⚙️ **Settings** | Managing preferences and viewing usage information |
+
+Cozyland supports **light and dark themes**. Sign-in and saved workspace features are powered by Firebase.
+
+## 🧰 The technology behind the calm
+
+<div align="center">
+
+| Layer | Technologies |
+|:---|:---|
+| 🖥️ **Frontend** | React 19 · TypeScript · Vite |
+| 🧠 **AI platform** | Google AI Studio · Google Gemini API · `@google/genai` |
+| 🔊 **Audio** | Gemini text-to-speech · Browser Audio APIs |
+| 🎨 **Interface** | Tailwind CSS · Motion · Lucide React |
+| ⚙️ **Backend** | Node.js · Express · TypeScript |
+| ☁️ **Authentication & data** | Firebase Authentication · Cloud Firestore |
+| 🧩 **Validation & uploads** | Zod · Multer |
+| 🛠️ **Development** | Bun · TSX |
+
+</div>
+
+## 🗂️ A peek inside the project
 
 ```text
 Cozyland-Studio/
+│
+├── assets/                 # Cozyland visual assets
+├── docs/                   # Project documentation and visuals
 ├── server/                 # API routes, AI pipeline, storage & security
+│
 ├── src/
 │   ├── assets/             # Studio and host artwork
-│   ├── components/         # Studio, player, transcript & voice UI
-│   ├── contexts/           # Authentication context
-│   ├── lib/                # API, Firebase, storage & utilities
-│   ├── types/              # Shared application types
-│   ├── App.tsx             # Main application workspace
-│   └── main.tsx            # Application entry point
-├── public/                 # Static assets and SEO files
+│   ├── components/          # Studio, player, transcript & voice UI
+│   ├── contexts/            # Authentication context
+│   ├── lib/                 # API, Firebase, storage & utilities
+│   ├── types/               # Shared application types
+│   ├── App.tsx              # Main application workspace
+│   └── main.tsx             # Application entry point
+│
+├── public/                  # Static assets and SEO files
 ├── .env.example
 ├── index.html
 ├── package.json
-├── server.ts               # Express server
+├── server.ts                # Express server
 └── vite.config.ts
 ```
 
-## 🚀 Run it locally
+## 🚀 Bring Cozyland to your machine
 
-### 1. Clone the project
+Want to explore the project locally? Here's how to get started.
+
+### 01 · Clone the repository
 
 ```bash
 git clone https://github.com/Kevin-S1608/Cozyland-Studio.git
 cd Cozyland-Studio
 ```
 
-### 2. Install dependencies
+### 02 · Install the dependencies
 
 Bun is the recommended package manager.
 
@@ -166,18 +199,20 @@ Bun is the recommended package manager.
 bun install
 ```
 
-### 3. Configure environment variables
+### 03 · Prepare your environment
 
-Create a local `.env` file and provide the server-side Gemini key and the configuration required for your environment.
+Create a local `.env` file and add the server-side Gemini key and the configuration required for your environment.
 
 ```env
 GEMINI_API_KEY=your_gemini_api_key
 APP_URL=http://localhost:3000
 ```
 
-Get a Gemini API key from [Google AI Studio](https://aistudio.google.com/app/apikey). Firebase Authentication and Firestore also require the appropriate project configuration.
+Get your Gemini API key from [Google AI Studio](https://aistudio.google.com/app/apikey).
 
-### 4. Start the development server
+> ☁️ Firebase Authentication and Cloud Firestore also need the appropriate Firebase project configuration. Keep private credentials out of source control.
+
+### 04 · Start the studio
 
 ```bash
 bun run dev
@@ -185,14 +220,14 @@ bun run dev
 
 Open the local address printed by the development server.
 
-### 5. Build and lint
+### 05 · Build and lint
 
 ```bash
 bun run build
 bun run lint
 ```
 
-## 🔐 Security & responsible use
+## 🔐 A safe and thoughtful space
 
 - 🔑 Keep API keys and private credentials on the server or in your hosting provider's secret manager.
 - 🚫 Never commit real secrets or local `.env` files.
@@ -200,15 +235,17 @@ bun run lint
 - 📝 Review AI-generated material before publishing or sharing it.
 - ☁️ Episode records and transcripts are stored in the signed-in user's Firestore workspace. Audio availability may depend on the configured storage mode and browser cache; cross-device availability is not guaranteed in every deployment.
 
-## 🛣️ Project direction
+## 🌱 What's next for Cozyland?
 
-Cozyland continues to focus on making the core podcast journey dependable and delightful: better episode generation, natural two-host conversations, reliable audio playback, and an accessible creative workspace.
+Cozyland's direction is to make the core podcast journey more dependable, expressive and delightful — from better episode generation and natural two-host conversations to reliable audio playback and an accessible creative workspace.
 
-This README describes the current project scope; it does not imply that unimplemented features are already available.
+The goal is simple: keep building a place where technology feels welcoming and creativity feels effortless. ✨
 
-## 🤝 Contributing
+*This section describes the project's direction, not a promise that every future idea is already implemented.*
 
-Have an idea that could make Cozyland better? Contributions and thoughtful feedback are welcome!
+## 🤝 Help make this little world better
+
+Have an idea, spotted an issue or want to contribute? Thoughtful feedback and contributions are welcome!
 
 1. Fork the repository.
 2. Create a feature branch: `git checkout -b feature/your-improvement`.
@@ -224,14 +261,20 @@ No license file is currently included in this repository. Until a license is add
 
 <div align="center">
 
-<img src="https://capsule-render.vercel.app/api?type=waving&color=0:9AB7A5,35:426C70,70:253B52,100:101827&height=190&section=footer&text=Stay%20curious.%20Keep%20listening.&fontSize=28&fontColor=F7F4EA&fontAlignY=65" width="100%" alt="Stay curious. Keep listening."/>
+## 🌙 Before you go...
 
-### 🎧 A little space for big ideas.
+### Take a breath. You're in Cozyland. 💜
 
-**Made with creativity, curiosity, and a little help from AI.** ✨
+*Where every voice finds peace, every story finds a listener, and every visit feels like a little escape.*
 
-[🌐 Visit Cozyland](https://cozyland.ai.studio/) &nbsp; · &nbsp; [💻 Explore the repository](https://github.com/Kevin-S1608/Cozyland-Studio)
+<br/>
 
-<sub>Cozyland Studio · AI-powered music podcast generator</sub>
+<a href="https://cozyland.ai.studio/"><img src="https://img.shields.io/badge/☁️%20VISIT%20YOUR%20PARADISE-9B79C8?style=for-the-badge&labelColor=29204C" alt="Visit Cozyland"/></a>
+
+<br/><br/>
+
+**Made with creativity, curiosity and a little help from AI.** ✨
+
+<sub>Cozyland Studio · Pause • Breathe • Be Free</sub>
 
 </div>
