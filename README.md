@@ -1,6 +1,6 @@
 <div align="center">
 
-<img src="https://capsule-render.vercel.app/api?type=waving&color=0:101827,35:253B52,70:426C70,100:9AB7A5&height=260&section=header&text=COZYLAND%20STUDIO&fontSize=58&fontColor=F7F4EA&fontAlignY=36&desc=Turn%20curiosity%20into%20conversation.&descSize=18&descColor=E2EDE5&descAlignY=58&animation=fadeIn" width="100%" alt="Cozyland Studio — Turn curiosity into conversation" />
+<img src="docs/cozyland-paradise-banner.svg" width="100%" alt="Cozyland — a peaceful paradise to pause, breathe, create and be free" />
 
 <br/>
 
