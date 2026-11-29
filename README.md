@@ -1,6 +1,6 @@
 <div align="center">
 
-<img src="assets/Cozyland_%20A_Dreamy_Podcast_Paradise.png" width="100%" alt="Cozyland Studio — a peaceful AI podcast paradise among clouds, castles and a warm listening lounge" />
+<img src="assets/Cozyland_%20A%20Dreamy%20Podcast%20Paradise.png" width="100%" alt="Cozyland Studio — a peaceful AI podcast paradise among clouds, castles and a warm listening lounge" />
 
 <br/>
 
