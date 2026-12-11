@@ -6,7 +6,7 @@
 
 # ☁️ Welcome to Cozyland
 
-### Your little paradise in a busy world. 💜
+### ✨ Your little paradise in a busy world. 💜
 
 **Pause. Breathe. Be free.**
 
@@ -34,7 +34,7 @@ A peaceful digital escape where music, stories and meaningful conversations come
 
 <div align="center">
 
-## 🌷 A world made for slowing down
+## ✨ 🌷 A world made for slowing down
 
 *The world can be loud. Your little corner doesn't have to be.*
 
@@ -57,22 +57,22 @@ Whether you're curious about an instrument, an artist, a musical tradition or th
 ### 🎙️ Two voices, one conversation
 Meet **Riya & Arjun** — AI podcast hosts who bring topics to life through engaging, back-and-forth dialogue.
 
-### 🌍 A language that feels like home
+### ✨ 🌍 A language that feels like home
 Create episodes with **15 language options**, including English, Tamil, Hindi, Tanglish, Hinglish, Telugu, Malayalam and more.
 
 ### 🎚️ Your episode, your mood
 Choose the episode duration and conversation style to shape the listening experience.
 
-### 🎨 A cover for every creation
+### ✨ 🎨 A cover for every creation
 Generate and update artwork to give each episode its own identity.
 
 </td>
 <td width="50%" valign="top">
 
-### 🔊 Listen, don't just read
+### ✨ 🔊 Listen, don't just read
 Turn generated conversations into host audio and enjoy them with the built-in player.
 
-### 📝 Follow every moment
+### ✨ 📝 Follow every moment
 Read the synchronized transcript and jump directly to a particular turn.
 
 ### 🧠 Let curiosity continue
@@ -86,20 +86,20 @@ Use Voice Studio to preview host voices, tune voice settings and manage saved pr
 <tr>
 <td width="50%" valign="top">
 
-### 📚 Your personal episode corner
+### ✨ 📚 Your personal episode corner
 Revisit saved episode information and manage your creations in the library.
 
 </td>
 <td width="50%" valign="top">
 
-### 🎧 More room to explore
+### ✨ 🎧 More room to explore
 Audio Voice Lab provides supported audio transcription, translation, analysis and voice workflows.
 
 </td>
 </tr>
 </table>
 
-## 🪄 From a little idea to a listening moment
+## ✨ 🪄 From a little idea to a listening moment
 
 <div align="center">
 
@@ -124,7 +124,7 @@ flowchart TD
 
 </div>
 
-## 🏡 Take a look around the studio
+## ✨ 🏡 Take a look around the studio
 
 | Cozyland space | Your little corner for... |
 |:---|:---|
@@ -137,7 +137,7 @@ flowchart TD
 
 Cozyland supports **light and dark themes**. Sign-in and saved workspace features are powered by Firebase.
 
-## 🧰 The technology behind the calm
+## 🛠️ 🧰 The technology behind the calm
 
 <div align="center">
 
@@ -184,14 +184,14 @@ Cozyland-Studio/
 
 Want to explore the project locally? Here's how to get started.
 
-### 01 · Clone the repository
+### ✨ 01 · Clone the repository
 
 ```bash
 git clone https://github.com/Kevin-S1608/Cozyland-Studio.git
 cd Cozyland-Studio
 ```
 
-### 02 · Install the dependencies
+### ✨ 02 · Install the dependencies
 
 Bun is the recommended package manager.
 
@@ -199,7 +199,7 @@ Bun is the recommended package manager.
 bun install
 ```
 
-### 03 · Prepare your environment
+### ✨ 03 · Prepare your environment
 
 Create a local `.env` file and add the server-side Gemini key and the configuration required for your environment.
 
@@ -212,7 +212,7 @@ Get your Gemini API key from [Google AI Studio](https://aistudio.google.com/app/
 
 > ☁️ Firebase Authentication and Cloud Firestore also need the appropriate Firebase project configuration. Keep private credentials out of source control.
 
-### 04 · Start the studio
+### ✨ 04 · Start the studio
 
 ```bash
 bun run dev
@@ -220,7 +220,7 @@ bun run dev
 
 Open the local address printed by the development server.
 
-### 05 · Build and lint
+### ✨ 05 · Build and lint
 
 ```bash
 bun run build
@@ -229,13 +229,13 @@ bun run lint
 
 ## 🔐 A safe and thoughtful space
 
-- 🔑 Keep API keys and private credentials on the server or in your hosting provider's secret manager.
-- 🚫 Never commit real secrets or local `.env` files.
+- ✨ 🔑 Keep API keys and private credentials on the server or in your hosting provider's secret manager.
+- ✨ 🚫 Never commit real secrets or local `.env` files.
 - 🎙️ Use only voice samples and recordings you own or are explicitly authorized to use.
-- 📝 Review AI-generated material before publishing or sharing it.
+- ✨ 📝 Review AI-generated material before publishing or sharing it.
 - ☁️ Episode records and transcripts are stored in the signed-in user's Firestore workspace. Audio availability may depend on the configured storage mode and browser cache; cross-device availability is not guaranteed in every deployment.
 
-## 🌱 What's next for Cozyland?
+## ✨ 🌱 What's next for Cozyland?
 
 Cozyland's direction is to make the core podcast journey more dependable, expressive and delightful — from better episode generation and natural two-host conversations to reliable audio playback and an accessible creative workspace.
 
@@ -261,9 +261,9 @@ No license file is currently included in this repository. Until a license is add
 
 <div align="center">
 
-## 🌙 Before you go...
+## ✨ 🌙 Before you go...
 
-### Take a breath. You're in Cozyland. 💜
+### ✨ Take a breath. You're in Cozyland. 💜
 
 *Where every voice finds peace, every story finds a listener, and every visit feels like a little escape.*
 
